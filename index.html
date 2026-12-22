@@ -1,224 +1,395 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мини-анкета ✨</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-        body {
-            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            color: #333;
-        }
-        .card {
-            background: #ffffff;
-            width: 100%;
-            max-width: 420px;
-            border-radius: 24px;
-            padding: 28px 24px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        }
-        h1 {
-            font-size: 22px;
-            text-align: center;
-            margin-bottom: 8px;
-            color: #1a1a1a;
-        }
-        p.subtitle {
-            text-align: center;
-            font-size: 14px;
-            color: #777;
-            margin-bottom: 24px;
-        }
-        .question {
-            margin-bottom: 22px;
-        }
-        .question-title {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 10px;
-            display: block;
-        }
-        .options {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .opt-btn {
-            background: #f4f5f7;
-            border: 2px solid transparent;
-            border-radius: 14px;
-            padding: 12px 16px;
-            font-size: 15px;
-            text-align: left;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            color: #222;
-        }
-        .opt-btn:hover {
-            background: #eaecef;
-        }
-        .opt-btn.selected {
-            background: #eef4ff;
-            border-color: #3b82f6;
-            color: #1d4ed8;
-            font-weight: 500;
-        }
-        .send-btn {
-            width: 100%;
-            background: #2aabee;
-            color: white;
-            border: none;
-            border-radius: 16px;
-            padding: 16px;
-            font-size: 17px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 10px;
-            box-shadow: 0 4px 14px rgba(42, 171, 238, 0.4);
-            transition: transform 0.1s ease, background 0.2s ease;
-        }
-        .send-btn:active {
-            transform: scale(0.98);
-        }
-        .send-btn:disabled {
-            background: #94a3b8;
-            box-shadow: none;
-            cursor: not-allowed;
-        }
-        #success-screen {
-            display: none;
-            text-align: center;
-            padding: 30px 10px;
-        }
-        #success-screen h2 {
-            font-size: 24px;
-            margin-bottom: 10px;
-            color: #16a34a;
-        }
-        #success-screen p {
-            color: #555;
-            font-size: 16px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff8f8">
+<title>Мини-анкета 💌</title>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    padding: 25px 15px;
+    background: linear-gradient(145deg, #fff0f3, #f5f0ff, #fff8ed);
+    color: #493b48;
+}
+
+.container {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+.header {
+    text-align: center;
+    padding: 30px 15px 25px;
+}
+
+.heart {
+    font-size: 43px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 27px;
+    color: #a45b79;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #998795;
+}
+
+.question {
+    background: rgba(255,255,255,.92);
+    padding: 20px;
+    margin-bottom: 16px;
+    border-radius: 23px;
+    box-shadow: 0 7px 25px rgba(130, 95, 120, .08);
+    border: 1px solid rgba(255,255,255,.9);
+}
+
+.question-title {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    line-height: 1.5;
+    color: #594454;
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.opt-btn {
+    width: 100%;
+    padding: 14px 15px;
+    background: #faf7fa;
+    border: 2px solid #f2eaf1;
+    border-radius: 15px;
+    color: #675565;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: .2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.opt-btn:active {
+    transform: scale(.98);
+}
+
+.opt-btn.selected {
+    background: #fce8f0;
+    border-color: #d88eae;
+    color: #a34870;
+    font-weight: 650;
+}
+
+.send-btn {
+    width: 100%;
+    padding: 18px;
+    margin: 12px 0 30px;
+    border: none;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #df91b0, #bd7fae);
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(190, 115, 155, .25);
+    transition: .2s;
+}
+
+.send-btn:active {
+    transform: scale(.97);
+}
+
+.send-btn:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.footer {
+    text-align: center;
+    color: #aa98a5;
+    font-size: 12px;
+    padding-bottom: 25px;
+}
+
+#success-screen {
+    display: none;
+    background: white;
+    padding: 45px 25px;
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(130, 95, 120, .1);
+    margin-top: 35px;
+}
+
+.success-icon {
+    font-size: 55px;
+    margin-bottom: 20px;
+}
+
+#success-screen h2 {
+    color: #b66d91;
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+#success-screen p {
+    color: #887786;
+    line-height: 1.7;
+    font-size: 15px;
+}
+
+@media (max-width: 380px) {
+    h1 {
+        font-size: 23px;
+    }
+
+    .question {
+        padding: 16px;
+    }
+
+    .opt-btn {
+        font-size: 13px;
+        padding: 13px;
+    }
+}
+</style>
 </head>
+
 <body>
 
-<div class="card">
-    <div id="form-screen">
-        <h1>Привет! Как ты? 🌸</h1>
-        <p class="subtitle">Выбери ответы и нажми на кнопку внизу</p>
+<div class="container">
 
-        <div class="question" data-q="Как дела">
+    <div id="form-screen">
+
+        <div class="header">
+            <div class="heart">💌</div>
+            <h1>Мини-анкета ✨</h1>
+            <p class="subtitle">
+                Привет! Как ты? 🌸<br>
+                Мне просто хочется узнать,<br>
+                как проходит твой день 🤍
+            </p>
+        </div>
+
+        <div class="question" data-q="Как твои дела?">
             <span class="question-title">1. Как твои дела?</span>
             <div class="options">
-                <button class="opt-btn" onclick="selectOpt(this)">Всё супер! ✨</button>
-                <button class="opt-btn" onclick="selectOpt(this)">Нормально, потихоньку 🙂</button>
-                <button class="opt-btn" onclick="selectOpt(this)">Немного устала 😴</button>
-                <button class="opt-btn" onclick="selectOpt(this)">Грустненько 🌧</button>
+                <button class="opt-btn">Всё супер! ✨</button>
+                <button class="opt-btn">Нормально, потихоньку 🙂</button>
+                <button class="opt-btn">Немного устала 😴</button>
+                <button class="opt-btn">Грустненько 🌧</button>
             </div>
         </div>
 
-        <div class="question" data-q="Как прошёл день">
+        <div class="question" data-q="Как прошёл твой день?">
             <span class="question-title">2. Как прошёл твой день?</span>
             <div class="options">
-                <button class="opt-btn" onclick="selectOpt(this)">Отлично, было весело 🎉</button>
-                <button class="opt-btn" onclick="selectOpt(this)">Обычный спокойный день ☁️</button>
-                <button class="opt-btn" onclick="selectOpt(this)">Много дел, замоталась 🏃‍♀️</button>
-                <button class="opt-btn" onclick="selectOpt(this)">Тяжёлый день 🪫</button>
+                <button class="opt-btn">Отлично, было весело 🎉</button>
+                <button class="opt-btn">Обычный спокойный день ☁️</button>
+                <button class="opt-btn">Много дел, замоталась 🏃‍♀️</button>
+                <button class="opt-btn">Тяжёлый день 🪫</button>
             </div>
         </div>
 
-        <div class="question" data-q="Покушала ли">
+        <div class="question" data-q="Ты сегодня покушала?">
             <span class="question-title">3. Ты сегодня покушала? 🍽</span>
             <div class="options">
-                <button class="opt-btn" onclick="selectOpt(this)">Да, плотно поела! 🍲</button>
-                <button class="opt-btn" onclick="selectOpt(this)">Только перекусила 🥪</button>
-                <button class="opt-btn" onclick="selectOpt(this)">Пока нет, но скоро поем 🕒</button>
-                <button class="opt-btn" onclick="selectOpt(this)">Нет, забыла / не успела 🙈</button>
+                <button class="opt-btn">Да, плотно поела! 🍲</button>
+                <button class="opt-btn">Только перекусила 🥪</button>
+                <button class="opt-btn">Пока нет, но скоро поем 🕒</button>
+                <button class="opt-btn">Нет, забыла / не успела 🙈</button>
             </div>
         </div>
 
-        <button class="send-btn" id="submit-btn" onclick="sendAnswers()">Отправить ✨</button>
+        <div class="question" data-q="Ты сегодня хорошо выспалась?">
+            <span class="question-title">4. Ты сегодня хорошо выспалась? ☁️</span>
+            <div class="options">
+                <button class="opt-btn">Да, спала как младенец 😴</button>
+                <button class="opt-btn">Более-менее, жить можно 🙂</button>
+                <button class="opt-btn">Недоспала, хочется в кровать 🛌</button>
+                <button class="opt-btn">Вообще не выспалась 🥱</button>
+            </div>
+        </div>
+
+        <div class="question" data-q="Тебе сейчас тепло и уютно?">
+            <span class="question-title">5. Тебе сейчас тепло и уютно? 🧣</span>
+            <div class="options">
+                <button class="opt-btn">Да, укуталась в плед / дома тепло 🏡</button>
+                <button class="opt-btn">Немного прохладно, пью горячий чай ☕️</button>
+                <button class="opt-btn">Ещё на улице / в дороге 🚶‍♀️</button>
+                <button class="opt-btn">Немного мёрзну ❄️</button>
+            </div>
+        </div>
+
+        <div class="question" data-q="Какая ты сегодня зверушка или погода?">
+            <span class="question-title">6. Какая ты сегодня зверушка или погода? 🐾</span>
+            <div class="options">
+                <button class="opt-btn">Солнечный лучик, всё классно ☀️</button>
+                <button class="opt-btn">Сонный котик под одеялом 🐱</button>
+                <button class="opt-btn">Маленькая тучка, чуть грустно 🌦</button>
+                <button class="opt-btn">Белка в колесе, вся в делах 🐿</button>
+            </div>
+        </div>
+
+        <div class="question" data-q="Что бы тебе сейчас подняло настроение?">
+            <span class="question-title">7. Что бы тебе сейчас подняло настроение? 🧸</span>
+            <div class="options">
+                <button class="opt-btn">Вкусняшка или горячий чай ☕️</button>
+                <button class="opt-btn">Виртуальные тёплые объятия 🫂</button>
+                <button class="opt-btn">Хорошая музыка или фильм 🎬</button>
+                <button class="opt-btn">Просто отдохнуть в тишине 🛌</button>
+            </div>
+        </div>
+
+        <div class="question" data-q="Было ли сегодня что-то, что заставило улыбнуться?">
+            <span class="question-title">8. Было ли сегодня что-то, что заставило улыбнуться? ✨</span>
+            <div class="options">
+                <button class="opt-btn">Да, день порадовал! 🌸</button>
+                <button class="opt-btn">Совсем чуть-чуть, по мелочи 🙂</button>
+                <button class="opt-btn">Пока нет, жду хорошего вечера 🕯</button>
+                <button class="opt-btn">Твоя анкета сейчас подняла настроение 💌</button>
+            </div>
+        </div>
+
+        <div class="question" data-q="Какие планы на остаток дня?">
+            <span class="question-title">9. Какие планы на остаток дня? 🌙</span>
+            <div class="options">
+                <button class="opt-btn">Буду отдыхать / смотреть сериал 🎬</button>
+                <button class="opt-btn">Ещё есть дела / учёба 📚</button>
+                <button class="opt-btn">Хотелось бы тепла и внимания 🤍</button>
+                <button class="opt-btn">Уже ложусь спать 😴</button>
+            </div>
+        </div>
+
+        <button class="send-btn" id="submit-btn">
+            Отправить ✨
+        </button>
+
+        <div class="footer">
+            Сделано с теплом и заботой 🤍
+        </div>
+
     </div>
 
     <div id="success-screen">
+        <div class="success-icon">💌</div>
         <h2>Отправлено! 💌</h2>
-        <p>Спасибо за ответы! Можешь просто закрыть эту страницу 😊</p>
+        <p>
+            Спасибо за ответы!<br>
+            Можешь просто закрыть эту страницу 😊
+        </p>
     </div>
+
 </div>
 
 <script>
-    const BOT_TOKEN = "9299112480:AAE5M0gyxrM4fECGhihZQv2aNgADJzX92k8";
-    const CHAT_ID = "9214322796";
+const BOT_TOKEN = "ВСТАВЬ_НОВЫЙ_ТОКЕН_БОТА";
+const CHAT_ID = "9214322796";
 
-    function selectOpt(btn) {
-        const parent = btn.parentElement;
-        const buttons = parent.querySelectorAll('.opt-btn');
-        buttons.forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-    }
+document.querySelectorAll(".options").forEach(group => {
+    group.querySelectorAll(".opt-btn").forEach(button => {
+        button.addEventListener("click", () => {
+            const wasSelected = button.classList.contains("selected");
 
-    async function sendAnswers() {
-        const questions = document.querySelectorAll('.question');
-        let message = "💌 Новые ответы на анкету:\n\n";
-        let answeredCount = 0;
-
-        questions.forEach(q => {
-            const title = q.getAttribute('data-q');
-            const selected = q.querySelector('.opt-btn.selected');
-            if (selected) {
-                message += `• ${title}: ${selected.innerText}\n`;
-                answeredCount++;
-            }
-        });
-
-        if (answeredCount < questions.length) {
-            alert("Выбери, пожалуйста, ответ на каждый вопрос 😊");
-            return;
-        }
-
-        const btn = document.getElementById('submit-btn');
-        btn.disabled = true;
-        btn.innerText = "Отправляю...";
-
-        try {
-            const apiHost = "api.telegram.org";
-            const url = `https://${apiHost}/bot${BOT_TOKEN}/sendMessage`;
-            
-            const response = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    chat_id: CHAT_ID,
-                    text: message
-                })
+            group.querySelectorAll(".opt-btn").forEach(item => {
+                item.classList.remove("selected");
+                item.setAttribute("aria-pressed", "false");
             });
 
-            if (response.ok) {
-                document.getElementById('form-screen').style.display = 'none';
-                document.getElementById('success-screen').style.display = 'block';
-            } else {
-                alert("Ошибка отправки. Убедись, что нажал /start в боте.");
-                btn.disabled = false;
-                btn.innerText = "Отправить ✨";
+            if (!wasSelected) {
+                button.classList.add("selected");
+                button.setAttribute("aria-pressed", "true");
             }
-        } catch (error) {
-            alert("Нет соединения с интернетом или заблокирован запрос.");
-            btn.disabled = false;
-            btn.innerText = "Отправить ✨";
+        });
+    });
+});
+
+async function sendAnswers() {
+    const questions = document.querySelectorAll(".question");
+    const btn = document.getElementById("submit-btn");
+
+    let message = "💌 НОВЫЕ ОТВЕТЫ НА АНКЕТУ\n\n";
+    let answeredCount = 0;
+
+    questions.forEach(question => {
+        const title = question.dataset.q;
+        const selected = question.querySelector(".opt-btn.selected");
+
+        if (selected) {
+            message += "🌸 " + title + "\n";
+            message += "Ответ: " + selected.innerText.trim() + "\n\n";
+            answeredCount++;
         }
+    });
+
+    if (answeredCount === 0) {
+        alert("Выбери хотя бы один ответ 😊");
+        return;
     }
+
+    if (
+        !BOT_TOKEN ||
+        BOT_TOKEN === "ВСТАВЬ_НОВЫЙ_ТОКЕН_БОТА"
+    ) {
+        alert("Сначала вставь новый токен Telegram-бота в код.");
+        return;
+    }
+
+    message += "━━━━━━━━━━━━━━\n";
+    message += "Отвечено на вопросов: " + answeredCount + " из 9\n";
+    message += "Спасибо за ответы! 🤍";
+
+    btn.disabled = true;
+    btn.innerText = "Отправляю... 💌";
+
+    const url =
+        "https://api.telegram.org/bot" +
+        BOT_TOKEN +
+        "/sendMessage?chat_id=" +
+        encodeURIComponent(CHAT_ID) +
+        "&text=" +
+        encodeURIComponent(message);
+
+    try {
+        await fetch(url, {
+            method: "GET",
+            mode: "no-cors"
+        });
+
+        document.getElementById("form-screen").style.display = "none";
+        document.getElementById("success-screen").style.display = "block";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+        alert("Не удалось отправить сообщение. Проверь интернет и попробуй ещё раз.");
+
+        btn.disabled = false;
+        btn.innerText = "Отправить ✨";
+    }
+}
+
+document.getElementById("submit-btn").addEventListener("click", sendAnswers);
 </script>
 
 </body>
