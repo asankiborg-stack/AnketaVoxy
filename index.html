@@ -193,7 +193,8 @@
         btn.innerText = "Отправляю...";
 
         try {
-            const response = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+            const url = "https://telegram.org" + BOT_TOKEN + "/sendMessage";
+            const response = await fetch(url, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
