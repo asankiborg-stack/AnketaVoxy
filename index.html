@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#fff8f8">
-<title>Мини-анкета 💌</title>
+<title>Мини-анкета 🌸</title>
 <style>
 * {
     box-sizing: border-box;
@@ -18,9 +18,66 @@ body {
     padding: 25px 15px;
     background: linear-gradient(145deg, #fff0f3, #f5f0ff, #fff8ed);
     color: #493b48;
+    overflow-x: hidden;
+}
+
+/* Полоска прогресса */
+.progress-wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 900;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f3a6c2, #df91b0, #bd7fae);
+    border-radius: 0 6px 6px 0;
+    box-shadow: 0 0 10px rgba(216, 142, 174, 0.55);
+    transition: width .4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Слои эффектов */
+.bg-fx,
+.fx-layer {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.bg-fx { z-index: 0; }
+.fx-layer { z-index: 999; }
+
+.bg-particle {
+    position: absolute;
+    bottom: -40px;
+    opacity: 0;
+    user-select: none;
+    animation: bgFloatUp linear infinite;
+}
+
+@keyframes bgFloatUp {
+    0% {
+        transform: translateY(0) translateX(0) rotate(0deg);
+        opacity: 0;
+    }
+    12% { opacity: var(--op, 0.3); }
+    88% { opacity: var(--op, 0.3); }
+    100% {
+        transform: translateY(-112vh) translateX(var(--drift, 25px)) rotate(28deg);
+        opacity: 0;
+    }
 }
 
 .container {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 520px;
     margin: 0 auto;
@@ -29,11 +86,19 @@ body {
 .header {
     text-align: center;
     padding: 30px 15px 25px;
+    animation: fadeUp .7s ease both;
 }
 
-.heart {
-    font-size: 43px;
+.hero-icon {
+    display: inline-block;
+    font-size: 46px;
     margin-bottom: 12px;
+    animation: iconFloat 3.2s ease-in-out infinite;
+}
+
+@keyframes iconFloat {
+    0%, 100% { transform: translateY(0) scale(1) rotate(-4deg); }
+    50% { transform: translateY(-8px) scale(1.08) rotate(4deg); }
 }
 
 h1 {
@@ -48,13 +113,27 @@ h1 {
     color: #998795;
 }
 
+/* Карточки */
 .question {
-    background: rgba(255,255,255,.92);
+    background: rgba(255,255,255,.93);
     padding: 20px;
     margin-bottom: 16px;
     border-radius: 23px;
     box-shadow: 0 7px 25px rgba(130, 95, 120, .08);
-    border: 1px solid rgba(255,255,255,.9);
+    border: 1.5px solid rgba(255,255,255,.95);
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity .55s ease, transform .55s cubic-bezier(0.22, 1, 0.36, 1), border-color .3s ease, box-shadow .3s ease;
+}
+
+.question.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.question.answered {
+    border-color: rgba(223, 145, 176, 0.55);
+    box-shadow: 0 9px 28px rgba(205, 125, 160, .14);
 }
 
 .question-title {
@@ -62,10 +141,19 @@ h1 {
     font-size: 16px;
     font-weight: 700;
     margin-bottom: 15px;
-    line-height: 1.5;
+    line-height: 1.45;
     color: #594454;
 }
 
+.question-hint {
+    font-size: 13px;
+    color: #998795;
+    margin-top: -8px;
+    margin-bottom: 14px;
+    line-height: 1.4;
+}
+
+/* Обычные кнопки выбора */
 .options {
     display: flex;
     flex-direction: column;
@@ -73,8 +161,9 @@ h1 {
 }
 
 .opt-btn {
+    position: relative;
     width: 100%;
-    padding: 14px 15px;
+    padding: 14px 42px 14px 15px;
     background: #faf7fa;
     border: 2px solid #f2eaf1;
     border-radius: 15px;
@@ -83,22 +172,440 @@ h1 {
     line-height: 1.4;
     text-align: left;
     cursor: pointer;
-    transition: .2s ease;
+    touch-action: manipulation;
+    transition: background .25s ease, border-color .25s ease, color .25s ease, transform .18s ease, box-shadow .25s ease;
     -webkit-tap-highlight-color: transparent;
 }
 
-.opt-btn:active {
-    transform: scale(.98);
+.opt-btn::after {
+    content: "🌸";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    font-size: 15px;
+    transform: translateY(-50%) scale(0) rotate(-25deg);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity .2s ease;
 }
+
+.opt-btn:active { transform: scale(.97); }
 
 .opt-btn.selected {
     background: #fce8f0;
     border-color: #d88eae;
     color: #a34870;
     font-weight: 600;
+    box-shadow: 0 4px 14px rgba(216, 142, 174, .2);
 }
 
+.opt-btn.selected::after {
+    transform: translateY(-50%) scale(1) rotate(0deg);
+    opacity: 1;
+}
+
+.opt-btn.pop {
+    animation: btnPop .38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes btnPop {
+    0% { transform: scale(.97); }
+    50% { transform: scale(1.025); }
+    100% { transform: scale(1); }
+}
+
+/* 1. Слайдер батарейки */
+.battery-display {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #faf7fa;
+    border: 1.5px solid #f2eaf1;
+    padding: 12px 15px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+}
+
+.battery-emoji {
+    font-size: 34px;
+    transition: transform .2s ease;
+}
+
+.battery-info {
+    flex: 1;
+}
+
+.battery-percent {
+    font-size: 18px;
+    font-weight: 700;
+    color: #a34870;
+}
+
+.battery-label {
+    font-size: 13px;
+    color: #887786;
+    margin-top: 2px;
+}
+
+.slider-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f3d5e2, #df91b0);
+    outline: none;
+    cursor: pointer;
+}
+
+.slider-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #d88eae;
+    box-shadow: 0 3px 10px rgba(164, 91, 121, .28);
+    transition: transform .15s ease;
+}
+
+.slider-input::-webkit-slider-thumb:active {
+    transform: scale(1.15);
+}
+
+.slider-input::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #d88eae;
+    box-shadow: 0 3px 10px rgba(164, 91, 121, .28);
+}
+
+/* 2. Антистресс-пупырка */
+.pop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.pop-bubble {
+    min-height: 62px;
+    padding: 8px 6px;
+    border-radius: 16px;
+    border: 2px solid #ecdce9;
+    background: radial-gradient(circle at 30% 30%, #ffffff, #f8edf6);
+    box-shadow: inset 0 -4px 8px rgba(189, 127, 174, .18), 0 4px 10px rgba(130, 95, 120, .06);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 22px;
+    color: #7c6277;
+    touch-action: manipulation;
+    transition: transform .18s ease, background .25s ease, box-shadow .25s ease, border-color .25s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.pop-bubble:active { transform: scale(.92); }
+
+.pop-bubble.popped {
+    background: #fce8f0;
+    border-color: #df91b0;
+    box-shadow: inset 0 2px 6px rgba(189, 127, 174, .2);
+    font-size: 12px;
+    font-weight: 700;
+    color: #a34870;
+    animation: btnPop .35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pop-counter {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #998795;
+    text-align: right;
+}
+
+/* 3. Мини-игра Налови цветочков */
+.game-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #7a5d74;
+    margin-bottom: 10px;
+    background: #faf7fa;
+    padding: 9px 14px;
+    border-radius: 12px;
+}
+
+.catch-arena {
+    position: relative;
+    height: 205px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #fff6f9, #f5f1ff);
+    border: 2px dashed #ebd8e6;
+    overflow: hidden;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.catch-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 2;
+}
+
+.catch-result {
+    font-size: 15px;
+    font-weight: 700;
+    color: #a34870;
+}
+
+.mini-btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #df91b0, #bd7fae);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(190, 115, 155, .25);
+    touch-action: manipulation;
+    transition: transform .15s ease;
+}
+
+.mini-btn:active { transform: scale(.95); }
+
+.catch-item {
+    position: absolute;
+    font-size: 30px;
+    line-height: 1;
+    padding: 6px;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    animation: catchSpawn 1.5s ease-in-out forwards;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes catchSpawn {
+    0% { transform: scale(0) translateY(8px); opacity: 0; }
+    18% { transform: scale(1.12) translateY(0); opacity: 1; }
+    80% { transform: scale(1) translateY(-10px); opacity: 1; }
+    100% { transform: scale(.6) translateY(-18px); opacity: 0; }
+}
+
+/* 4. Печенька с предсказанием */
+.cookie-box {
+    text-align: center;
+    padding: 14px 10px 6px;
+}
+
+.cookie-btn {
+    background: #faf7fa;
+    border: 2px solid #f2eaf1;
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    font-size: 50px;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(189, 127, 174, .16);
+    transition: transform .2s ease, background .25s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cookie-btn:active { transform: scale(.92); }
+.cookie-btn.crack { animation: shakeBtn .32s ease; }
+
+.cookie-status {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #998795;
+}
+
+.cookie-fortune {
+    display: none;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 15px;
+    background: #fce8f0;
+    border: 1.5px solid #e7b5cb;
+    color: #8f3f63;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    animation: fadeUp .4s ease both;
+}
+
+/* 5. Стирашка */
+.scratch-wrap {
+    position: relative;
+    width: 100%;
+    height: 120px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid #f2eaf1;
+    background: linear-gradient(135deg, #fff4f8, #f7f2ff);
+}
+
+.scratch-secret {
+    position: absolute;
+    inset: 0;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #8f3f63;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    user-select: none;
+}
+
+.scratch-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+    transition: opacity .45s ease;
+}
+
+/* 6. Убегающая кнопка */
+.dodge-arena {
+    position: relative;
+    height: 105px;
+    margin-top: 10px;
+    border-radius: 15px;
+    background: rgba(250, 247, 250, .85);
+    border: 1.5px dashed #ebd8e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.dodge-no-btn {
+    padding: 11px 18px;
+    border-radius: 13px;
+    border: 2px solid #e9dce7;
+    background: #ffffff;
+    color: #7c6778;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+    transition: left .22s cubic-bezier(0.22, 1, 0.36, 1), top .22s cubic-bezier(0.22, 1, 0.36, 1), opacity .25s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dodge-note {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #998795;
+    text-align: center;
+    min-height: 16px;
+}
+
+/* 7. Мини-рисунок и текст */
+.draw-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.color-dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.color-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .14);
+    cursor: pointer;
+    transition: transform .15s ease;
+}
+
+.color-dot.active {
+    transform: scale(1.2);
+    outline: 2px solid #a45b79;
+}
+
+.clear-btn {
+    padding: 7px 12px;
+    border-radius: 11px;
+    border: 1.5px solid #ead8e6;
+    background: #faf7fa;
+    color: #7c6778;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.draw-canvas {
+    display: block;
+    width: 100%;
+    height: 200px;
+    background: #ffffff;
+    border: 2px dashed #e6d1e2;
+    border-radius: 16px;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.note-input {
+    width: 100%;
+    min-height: 78px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 2px solid #f2eaf1;
+    background: #faf7fa;
+    color: #594454;
+    font-size: 14px;
+    line-height: 1.45;
+    resize: vertical;
+    outline: none;
+    transition: border-color .2s ease, background .2s ease;
+}
+
+.note-input:focus {
+    border-color: #d88eae;
+    background: #ffffff;
+}
+
+/* Кнопка отправки */
 .send-btn {
+    position: relative;
+    overflow: hidden;
     width: 100%;
     padding: 18px;
     margin: 12px 0 30px;
@@ -109,17 +616,40 @@ h1 {
     font-size: 17px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 8px 22px rgba(190, 115, 155, .25);
-    transition: .2s;
+    box-shadow: 0 8px 22px rgba(190, 115, 155, .28);
+    transition: transform .2s ease, opacity .2s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.send-btn:active {
-    transform: scale(.97);
+.send-btn::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 45%;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    transform: rotate(25deg);
+    animation: shimmer 3.6s ease-in-out infinite;
+    pointer-events: none;
 }
 
-.send-btn:disabled {
-    opacity: .65;
-    cursor: wait;
+@keyframes shimmer {
+    0%, 55% { left: -65%; }
+    100% { left: 135%; }
+}
+
+.send-btn:active { transform: scale(.97); }
+.send-btn:disabled { opacity: .65; cursor: wait; }
+.send-btn:disabled::after { display: none; }
+.send-btn.shake { animation: shakeBtn .42s ease; }
+
+@keyframes shakeBtn {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
 }
 
 .footer {
@@ -129,19 +659,28 @@ h1 {
     padding-bottom: 25px;
 }
 
+/* Финальный экран */
 #success-screen {
     display: none;
-    background: white;
+    background: rgba(255,255,255,.95);
     padding: 45px 25px;
     border-radius: 25px;
     text-align: center;
-    box-shadow: 0 10px 35px rgba(130, 95, 120, .1);
+    box-shadow: 0 12px 35px rgba(130, 95, 120, .12);
     margin-top: 35px;
+    animation: successPop .6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes successPop {
+    0% { opacity: 0; transform: scale(.88) translateY(20px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 .success-icon {
-    font-size: 55px;
+    display: inline-block;
+    font-size: 58px;
     margin-bottom: 20px;
+    animation: iconFloat 2.8s ease-in-out infinite;
 }
 
 #success-screen h2 {
@@ -156,18 +695,90 @@ h1 {
     font-size: 15px;
 }
 
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Частицы и конфетти */
+.tap-particle {
+    position: absolute;
+    font-size: 16px;
+    user-select: none;
+    will-change: transform, opacity;
+    animation: tapBurst .78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes tapBurst {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(.4) rotate(0deg); }
+    40% { opacity: 1; }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot));
+    }
+}
+
+.confetti-piece {
+    position: absolute;
+    top: -30px;
+    user-select: none;
+    will-change: transform, opacity;
+    animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+    0% { opacity: 0; transform: translateY(0) translateX(0) rotate(0deg) scale(.8); }
+    12% { opacity: 1; }
+    85% { opacity: 1; }
+    100% {
+        opacity: 0;
+        transform: translateY(108vh) translateX(var(--sway)) rotate(var(--rot)) scale(1.05);
+    }
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(89, 68, 84, 0.94);
+    color: #fff;
+    padding: 13px 20px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    max-width: calc(100vw - 32px);
+    box-shadow: 0 10px 28px rgba(89, 68, 84, .28);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1000;
+    transition: opacity .28s ease, transform .28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
 @media (max-width: 380px) {
-    h1 {
-        font-size: 23px;
+    h1 { font-size: 23px; }
+    .question { padding: 16px; }
+    .opt-btn { font-size: 13px; padding: 13px 38px 13px 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bg-particle,
+    .hero-icon,
+    .success-icon,
+    .send-btn::after {
+        animation: none;
     }
 
     .question {
-        padding: 16px;
-    }
-
-    .opt-btn {
-        font-size: 13px;
-        padding: 13px;
+        opacity: 1;
+        transform: none;
+        transition: border-color .2s ease;
     }
 }
 </style>
@@ -175,32 +786,44 @@ h1 {
 
 <body>
 
+<div class="progress-wrap" id="progress-wrap">
+    <div class="progress-bar" id="progress-bar"></div>
+</div>
+
+<div class="bg-fx" id="bg-fx" aria-hidden="true"></div>
+<div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <div class="container">
 
     <div id="form-screen">
 
         <div class="header">
-            <div class="heart">💌</div>
+            <div class="hero-icon">🌸</div>
             <h1>Мини-анкета ✨</h1>
             <p class="subtitle">
-                Привет! Как ты? 🌸<br>
-                Мне просто хочется узнать,<br>
-                как проходит твой день 🤍
+                Привет! Как ты? 🌼<br>
+                Тут не просто скучные вопросы,<br>
+                а пара мини-игр для настроения ☀️
             </p>
         </div>
 
-        <div class="question" data-q="Как твои дела?">
-            <span class="question-title">1. Как твои дела?</span>
-            <div class="options">
-                <button type="button" class="opt-btn" aria-pressed="false">Всё супер! ✨</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Нормально, потихоньку 🙂</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Немного устала 😴</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Грустненько 🌧</button>
+        <!-- 1. Слайдер батарейки -->
+        <div class="question" id="q-battery">
+            <span class="question-title">1. Насколько заряжена твоя батарейка сегодня? 🔋</span>
+            <div class="battery-display">
+                <div class="battery-emoji" id="battery-emoji">🌸</div>
+                <div class="battery-info">
+                    <div class="battery-percent" id="battery-percent">75%</div>
+                    <div class="battery-label" id="battery-label">Бодро и хорошо!</div>
+                </div>
             </div>
+            <input type="range" min="0" max="100" value="75" class="slider-input" id="battery-slider" aria-label="Заряд батарейки">
         </div>
 
+        <!-- 2. Обычный вопрос: как прошёл день -->
         <div class="question" data-q="Как прошёл твой день?">
-            <span class="question-title">2. Как прошёл твой день?</span>
+            <span class="question-title">2. Как прошёл твой день? ☁️</span>
             <div class="options">
                 <button type="button" class="opt-btn" aria-pressed="false">Отлично, было весело 🎉</button>
                 <button type="button" class="opt-btn" aria-pressed="false">Обычный спокойный день ☁️</button>
@@ -209,190 +832,16 @@ h1 {
             </div>
         </div>
 
+        <!-- 3. Антистресс-пупырка -->
+        <div class="question" id="q-popit">
+            <span class="question-title">3. Выпусти усталость: полопай пузырьки антистресса 🫧</span>
+            <p class="question-hint">Нажимай на любые — там спрятаны маленькие фразы</p>
+            <div class="pop-grid" id="pop-grid"></div>
+            <div class="pop-counter" id="pop-counter">Лопнуто: 0 из 9</div>
+        </div>
+
+        <!-- 4. Вопрос: покушала -->
         <div class="question" data-q="Ты сегодня покушала?">
-            <span class="question-title">3. Ты сегодня покушала? 🍽</span>
+            <span class="question-title">4. Ты сегодня покушала? 🍽</span>
             <div class="options">
-                <button type="button" class="opt-btn" aria-pressed="false">Да, плотно поела! 🍲</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Только перекусила 🥪</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Пока нет, но скоро поем 🕒</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Нет, забыла / не успела 🙈</button>
-            </div>
-        </div>
-
-        <div class="question" data-q="Ты сегодня хорошо выспалась?">
-            <span class="question-title">4. Ты сегодня хорошо выспалась? ☁️</span>
-            <div class="options">
-                <button type="button" class="opt-btn" aria-pressed="false">Да, спала как младенец 😴</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Более-менее, жить можно 🙂</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Недоспала, хочется в кровать 🛌</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Вообще не выспалась 🥱</button>
-            </div>
-        </div>
-
-        <div class="question" data-q="Тебе сейчас тепло и уютно?">
-            <span class="question-title">5. Тебе сейчас тепло и уютно? 🧣</span>
-            <div class="options">
-                <button type="button" class="opt-btn" aria-pressed="false">Да, укуталась в плед / дома тепло 🏡</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Немного прохладно, пью горячий чай ☕️</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Ещё на улице / в дороге 🚶‍♀️</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Немного мёрзну ❄️</button>
-            </div>
-        </div>
-
-        <div class="question" data-q="Какая ты сегодня зверушка или погода?">
-            <span class="question-title">6. Какая ты сегодня зверушка или погода? 🐾</span>
-            <div class="options">
-                <button type="button" class="opt-btn" aria-pressed="false">Солнечный лучик, всё классно ☀️</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Сонный котик под одеялом 🐱</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Маленькая тучка, чуть грустно 🌦</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Белка в колесе, вся в делах 🐿</button>
-            </div>
-        </div>
-
-        <div class="question" data-q="Что бы тебе сейчас подняло настроение?">
-            <span class="question-title">7. Что бы тебе сейчас подняло настроение? 🧸</span>
-            <div class="options">
-                <button type="button" class="opt-btn" aria-pressed="false">Вкусняшка или горячий чай ☕️</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Виртуальные тёплые объятия 🫂</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Хорошая музыка или фильм 🎬</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Просто отдохнуть в тишине 🛌</button>
-            </div>
-        </div>
-
-        <div class="question" data-q="Было ли сегодня что-то, что заставило улыбнуться?">
-            <span class="question-title">8. Было ли сегодня что-то, что заставило улыбнуться? ✨</span>
-            <div class="options">
-                <button type="button" class="opt-btn" aria-pressed="false">Да, день порадовал! 🌸</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Совсем чуть-чуть, по мелочи 🙂</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Пока нет, жду хорошего вечера 🕯</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Твоя анкета сейчас подняла настроение 💌</button>
-            </div>
-        </div>
-
-        <div class="question" data-q="Какие планы на остаток дня?">
-            <span class="question-title">9. Какие планы на остаток дня? 🌙</span>
-            <div class="options">
-                <button type="button" class="opt-btn" aria-pressed="false">Буду отдыхать / смотреть сериал 🎬</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Ещё есть дела / учёба 📚</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Хотелось бы тепла и внимания 🤍</button>
-                <button type="button" class="opt-btn" aria-pressed="false">Уже ложусь спать 😴</button>
-            </div>
-        </div>
-
-        <button type="button" class="send-btn" id="submit-btn">
-            Отправить ✨
-        </button>
-
-        <div class="footer">
-            Сделано с теплом и заботой 🤍
-        </div>
-
-    </div>
-
-    <div id="success-screen">
-        <div class="success-icon">💌</div>
-        <h2>Отправлено! 💌</h2>
-        <p>
-            Спасибо за ответы!<br>
-            Можешь просто закрыть эту страницу 😊
-        </p>
-    </div>
-
-</div>
-
-<script>
-const BOT_TOKEN = "9299112480:AAE5M0gyxrM4fECGhihZQv2aNgADJzX92k8";
-const CHAT_ID = "9214322796";
-
-document.querySelectorAll(".options").forEach(group => {
-    group.querySelectorAll(".opt-btn").forEach(button => {
-        button.addEventListener("click", () => {
-            const wasSelected = button.classList.contains("selected");
-
-            group.querySelectorAll(".opt-btn").forEach(item => {
-                item.classList.remove("selected");
-                item.setAttribute("aria-pressed", "false");
-            });
-
-            if (!wasSelected) {
-                button.classList.add("selected");
-                button.setAttribute("aria-pressed", "true");
-            }
-        });
-    });
-});
-
-async function sendAnswers() {
-    const questions = document.querySelectorAll(".question");
-    const btn = document.getElementById("submit-btn");
-
-    let message = "💌 НОВЫЕ ОТВЕТЫ НА АНКЕТУ\n\n";
-    let answeredCount = 0;
-
-    questions.forEach(question => {
-        const title = question.dataset.q;
-        const selected = question.querySelector(".opt-btn.selected");
-
-        if (selected) {
-            message += "🌸 " + title + "\n";
-            message += "Ответ: " + selected.textContent.trim() + "\n\n";
-            answeredCount++;
-        }
-    });
-
-    if (answeredCount === 0) {
-        alert("Выбери хотя бы один ответ 😊");
-        return;
-    }
-
-    if (!BOT_TOKEN || !CHAT_ID) {
-        alert("Не заданы BOT_TOKEN или CHAT_ID.");
-        return;
-    }
-
-    message += "━━━━━━━━━━━━━━\n";
-    message += "Отвечено на вопросов: " + answeredCount + " из " + questions.length + "\n";
-    message += "Спасибо за ответы! 🤍";
-
-    btn.disabled = true;
-    btn.textContent = "Отправляю... 💌";
-
-    const url = "https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage";
-
-    try {
-        const response = await fetch(url, {
-            method: "POST",
-            body: new URLSearchParams({
-                chat_id: CHAT_ID,
-                text: message
-            })
-        });
-
-        const data = await response.json().catch(() => null);
-
-        if (!response.ok || !data || !data.ok) {
-            throw new Error((data && data.description) || "Ошибка Telegram API");
-        }
-
-        document.getElementById("form-screen").style.display = "none";
-        document.getElementById("success-screen").style.display = "block";
-
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
-
-    } catch (error) {
-        alert("Не удалось отправить сообщение. Проверь интернет и попробуй ещё раз.");
-        console.error(error);
-
-        btn.disabled = false;
-        btn.textContent = "Отправить ✨";
-    }
-}
-
-document.getElementById("submit-btn").addEventListener("click", sendAnswers);
-</script>
-
-</body>
-</html>
+                <button type="button" class="opt-btn" aria-pressed="false">Да, п
