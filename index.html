@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff8f8">
+<title>Мини-анкета 🌸</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body { min-height: 100vh; padding: 25px 15px; background: linear-gradient(145deg, #fff0f3, #f5f0ff, #fff8ed); color: #493b48; overflow-x: hidden; transition: background 0.6s ease; }
+
+.progress-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 5px; background: rgba(255,255,255,.55); backdrop-filter: blur(4px); pointer-events: none; z-index: 900; }
+.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f3a6c2, #df91b0, #bd7fae); border-radius: 0 6px 6px 0; box-shadow: 0 0 10px rgba(216,142,174,.55); transition: width .4s cubic-bezier(0.22,1,0.36,1); }
+
+.bg-fx, .fx-layer { position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; }
+.bg-fx { z-index: 0; }
+.fx-layer { z-index: 999; }
+.bg-particle { position: absolute; bottom: -40px; opacity: 0; user-select: none; pointer-events: none; animation: bgFloatUp linear infinite; }
+@keyframes bgFloatUp {
+    0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    12% { opacity: var(--op, .3); }
+    88% { opacity: var(--op, .3); }
+    100% { transform: translateY(-112vh) translateX(var(--drift, 25px)) rotate(28deg); opacity: 0; }
+}
+
+.container { position: relative; z-index: 2; width: 100%; max-width: 520px; margin: 0 auto; }
+.header { text-align: center; padding: 30px 15px 25px; animation: slideUp .6s ease both; }
+.hero-icon { display: inline-block; font-size: 46px; margin-bottom: 12px; animation: iconFloat 3.2s ease-in-out infinite; }
+@keyframes iconFloat { 0%, 100% { transform: translateY(0) scale(1) rotate(-4deg); } 50% { transform: translateY(-8px) scale(1.08) rotate(4deg); } }
+h1 { font-size: 27px; color: #a45b79; margin-bottom: 10px; }
+.subtitle { font-size: 14px; line-height: 1.6; color: #998795; }
+
+.question { background: rgba(255,255,255,.94); padding: 20px; margin-bottom: 16px; border-radius: 23px; box-shadow: 0 7px 25px rgba(130,95,120,.08); border: 1.5px solid rgba(255,255,255,.95); transition: border-color .3s ease, box-shadow .3s ease; animation: slideUp .5s ease both; }
+.question.answered { border-color: rgba(223,145,176,.6); box-shadow: 0 9px 28px rgba(205,125,160,.14); }
+.question-title { display: block; font-size: 16px; font-weight: 700; margin-bottom: 15px; line-height: 1.45; color: #594454; }
+.question-hint { font-size: 13px; color: #998795; margin: -8px 0 14px; line-height: 1.4; }
+
+.options { display: flex; flex-direction: column; gap: 9px; }
+.opt-btn { position: relative; width: 100%; padding: 14px 42px 14px 15px; background: #faf7fa; border: 2px solid #f2eaf1; border-radius: 15px; color: #675565; font-size: 14px; line-height: 1.4; text-align: left; cursor: pointer; touch-action: manipulation; transition: background .25s ease, border-color .25s ease, color .25s ease, transform .18s ease, box-shadow .25s ease; -webkit-tap-highlight-color: transparent; }
+.opt-btn::after { content: "🌸"; position: absolute; right: 14px; top: 50%; font-size: 15px; transform: translateY(-50%) scale(0) rotate(-25deg); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(0.34,1.56,0.64,1), opacity .2s ease; }
+.opt-btn:active { transform: scale(.97); }
+.opt-btn.selected { background: #fce8f0; border-color: #d88eae; color: #a34870; font-weight: 600; box-shadow: 0 4px 14px rgba(216,142,174,.2); }
+.opt-btn.selected::after { transform: translateY(-50%) scale(1) rotate(0deg); opacity: 1; }
+.opt-btn.pop { animation: btnPop .38s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes btnPop { 0% { transform: scale(.97); } 50% { transform: scale(1.025); } 100% { transform: scale(1); } }
+
+.mood-display { display: flex; align-items: center; gap: 14px; background: #faf7fa; border: 1.5px solid #f2eaf1; padding: 12px 15px; border-radius: 16px; margin-bottom: 14px; }
+.mood-emoji { font-size: 36px; line-height: 1; }
+.mood-info { flex: 1; }
+.mood-percent { font-size: 18px; font-weight: 700; color: #a34870; }
+.mood-label { font-size: 13px; color: #887786; margin-top: 2px; }
+.slider-input { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 999px; background: #efe1eb; outline: none; cursor: pointer; }
+.slider-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 3px solid #d88eae; box-shadow: 0 3px 10px rgba(164,91,121,.3); cursor: pointer; }
+.slider-input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 3px solid #d88eae; box-shadow: 0 3px 10px rgba(164,91,121,.3); cursor: pointer; }
+
+.pop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pop-bubble { min-height: 62px; padding: 8px 6px; border-radius: 16px; border: 2px solid #ecdce9; background: radial-gradient(circle at 30% 30%, #fff, #f8edf6); box-shadow: inset 0 -4px 8px rgba(189,127,174,.18), 0 4px 10px rgba(130,95,120,.06); cursor: pointer; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; color: #7c6277; touch-action: manipulation; transition: transform .18s ease, background .25s ease; -webkit-tap-highlight-color: transparent; }
+.pop-bubble:active { transform: scale(.92); }
+.pop-bubble.popped { background: #fce8f0; border-color: #df91b0; box-shadow: inset 0 2px 6px rgba(189,127,174,.2); font-size: 12px; font-weight: 700; color: #a34870; animation: btnPop .35s cubic-bezier(0.34,1.56,0.64,1); }
+.pop-counter { margin-top: 10px; font-size: 12px; color: #998795; text-align: right; }
+
+.game-bar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: #7a5d74; margin-bottom: 10px; background: #faf7fa; padding: 9px 14px; border-radius: 12px; }
+.catch-arena { position: relative; height: 210px; border-radius: 18px; background: linear-gradient(180deg, #fff6f9, #f5f1ff); border: 2px dashed #ebd8e6; overflow: hidden; user-select: none; touch-action: manipulation; }
+.catch-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; gap: 10px; background: rgba(255,255,255,.62); backdrop-filter: blur(2px); z-index: 2; }
+.catch-result { font-size: 15px; font-weight: 700; color: #a34870; }
+.mini-btn { padding: 11px 20px; border: none; border-radius: 13px; background: linear-gradient(135deg, #df91b0, #bd7fae); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 5px 14px rgba(190,115,155,.25); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.mini-btn:active { transform: scale(.95); }
+.mini-btn:disabled { opacity: .6; cursor: wait; }
+.catch-item { position: absolute; min-width: 46px; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; font-size: 32px; line-height: 1; cursor: pointer; user-select: none; touch-action: manipulation; animation: catchSpawn 1.55s ease-in-out forwards; -webkit-tap-highlight-color: transparent; }
+@keyframes catchSpawn { 0% { transform: scale(0) translateY(8px); opacity: 0; } 18% { transform: scale(1.12) translateY(0); opacity: 1; } 80% { transform: scale(1) translateY(-10px); opacity: 1; } 100% { transform: scale(.6) translateY(-18px); opacity: 0; } }
+
+.cookie-box { text-align: center; padding: 14px 10px 6px; }
+.cookie-btn { background: #faf7fa; border: 2px solid #f2eaf1; width: 104px; height: 104px; border-radius: 50%; font-size: 50px; cursor: pointer; touch-action: manipulation; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(189,127,174,.16); -webkit-tap-highlight-color: transparent; }
+.cookie-btn:active { transform: scale(.92); }
+.cookie-btn.crack { animation: shakeBtn .32s ease; }
+.cookie-status { margin-top: 12px; font-size: 13px; color: #998795; }
+.cookie-fortune { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 15px; background: #fce8f0; border: 1.5px solid #e7b5cb; color: #8f3f63; font-size: 14px; font-weight: 600; line-height: 1.5; animation: fadeIn .4s ease both; }
+
+.scratch-wrap { position: relative; width: 100%; height: 124px; border-radius: 16px; overflow: hidden; border: 2px solid #f2eaf1; background: linear-gradient(135deg, #fff4f8, #f7f2ff); }
+.scratch-secret { position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 14px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #8f3f63; font-size: 14px; font-weight: 600; line-height: 1.45; user-select: none; }
+.scratch-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; transition: opacity .45s ease; }
+
+.dodge-arena { position: relative; height: 105px; margin-top: 10px; border-radius: 15px; background: rgba(250,247,250,.85); border: 1.5px dashed #ebd8e6; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.dodge-no-btn { padding: 11px 18px; border-radius: 13px; border: 2px solid #e9dce7; background: #fff; color: #7c6778; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; touch-action: manipulation; transition: left .22s cubic-bezier(0.22,1,0.36,1), top .22s cubic-bezier(0.22,1,0.36,1), opacity .25s ease; -webkit-tap-highlight-color: transparent; }
+.dodge-note { margin-top: 8px; font-size: 12px; color: #998795; text-align: center; min-height: 16px; }
+
+.draw-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.color-dots { display: flex; gap: 8px; align-items: center; }
+.color-dot { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.14); cursor: pointer; transition: transform .15s ease; }
+.color-dot.active { transform: scale(1.2); outline: 2px solid #a45b79; }
+.clear-btn { padding: 7px 12px; border-radius: 11px; border: 1.5px solid #ead8e6; background: #faf7fa; color: #7c6778; font-size: 12px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.draw-canvas { display: block; width: 100%; height: 200px; background: #fff; border: 2px dashed #e6d1e2; border-radius: 16px; touch-action: none; cursor: crosshair; }
+.note-input { width: 100%; min-height: 78px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; border: 2px solid #f2eaf1; background: #faf7fa; color: #594454; font-size: 14px; line-height: 1.45; resize: vertical; outline: none; }
+.note-input:focus { border-color: #d88eae; background: #fff; }
+
+.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-btn { padding: 12px 8px; border-radius: 16px; border: 2px solid #f2eaf1; background: #faf7fa; cursor: pointer; text-align: center; touch-action: manipulation; transition: transform .18s ease, border-color .25s ease, box-shadow .25s ease; -webkit-tap-highlight-color: transparent; }
+.theme-btn:active { transform: scale(.94); }
+.theme-btn.selected { border-color: #a45b79; background: #fce8f0; box-shadow: 0 4px 14px rgba(164,91,121,.2); }
+.theme-orb { width: 34px; height: 34px; margin: 0 auto 7px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.1); }
+.theme-name { font-size: 12px; font-weight: 600; color: #594454; line-height: 1.25; }
+
+.swipe-stage { position: relative; height: 138px; margin-bottom: 10px; border-radius: 18px; overflow: hidden; touch-action: pan-y; user-select: none; }
+.swipe-card { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 18px; background: linear-gradient(135deg, #fff6f9, #f7f2ff); border: 2px solid #eedbe9; padding: 18px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: grab; box-shadow: 0 6px 18px rgba(130,95,120,.08); will-change: transform, opacity; }
+.swipe-progress { font-size: 11px; font-weight: 700; color: #aa91a3; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .5px; }
+.swipe-question { font-size: 17px; font-weight: 700; color: #594454; margin-bottom: 8px; }
+.swipe-sub { font-size: 12px; color: #998795; }
+.swipe-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.swipe-choice-btn { padding: 12px 10px; border-radius: 14px; border: 2px solid #f2eaf1; background: #faf7fa; color: #675565; font-size: 13px; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: transform .15s ease, background .2s ease; -webkit-tap-highlight-color: transparent; }
+.swipe-choice-btn:active { transform: scale(.95); background: #fce8f0; }
+.swipe-done { display: none; text-align: center; padding: 14px; border-radius: 16px; background: #fce8f0; color: #8f3f63; font-size: 14px; font-weight: 600; }
+.swipe-done-list { margin-top: 8px; font-size: 13px; font-weight: 500; color: #675565; line-height: 1.5; }
+
+.plant-box { text-align: center; }
+.plant-btn { width: 112px; height: 112px; border-radius: 50%; border: 2px solid #ebd8e6; background: linear-gradient(180deg, #fff8fb, #f7effa); font-size: 54px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; margin: 6px 0 12px; box-shadow: 0 6px 18px rgba(189,127,174,.16); touch-action: manipulation; transition: transform .1s ease; -webkit-tap-highlight-color: transparent; }
+.plant-btn:active { transform: scale(.91); }
+.plant-bar-wrap { width: 100%; height: 8px; border-radius: 999px; background: #f2eaf1; overflow: hidden; margin-bottom: 10px; }
+.plant-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #8fd6b2, #df91b0); transition: width .1s linear; }
+.plant-status { font-size: 14px; font-weight: 600; color: #8f3f63; margin-bottom: 10px; }
+
+.memory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mem-card { height: 76px; border-radius: 16px; border: 2px solid #ecdce9; background: linear-gradient(135deg, #f8edf6, #f3efff); font-size: 24px; font-weight: 700; color: #b48cab; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: manipulation; transition: transform .22s ease, background .25s ease, border-color .25s ease; -webkit-tap-highlight-color: transparent; }
+.mem-card:active { transform: scale(.94); }
+.mem-card.flipped, .mem-card.matched { background: #fff; border-color: #d88eae; font-size: 32px; color: #594454; }
+.mem-card.matched { background: #fce8f0; box-shadow: 0 4px 12px rgba(216,142,174,.2); }
+.mem-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 12px; color: #998795; }
+
+.wheel-wrap { position: relative; width: 224px; height: 224px; margin: 6px auto 14px; }
+.wheel-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 18px solid #a45b79; z-index: 4; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
+.wheel-disc { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 8px 24px rgba(164,91,121,.2); background: conic-gradient(from 0deg, #ffd8e7 0deg 60deg, #e5dcff 60deg 120deg, #fff0c9 120deg 180deg, #daf5ea 180deg 240deg, #dcedff 240deg 300deg, #fde3f3 300deg 360deg); transition: transform 3.8s cubic-bezier(0.14,0.86,0.22,1); }
+.wheel-icon { position: absolute; left: 50%; top: 50%; font-size: 23px; line-height: 1; width: 30px; height: 30px; margin-left: -15px; margin-top: -15px; display: flex; align-items: center; justify-content: center; user-select: none; }
+.wheel-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 3px solid #d88eae; box-shadow: 0 3px 10px rgba(0,0,0,.1); display: flex; align-items: center; justify-content: center; font-size: 18px; z-index: 3; }
+.wheel-controls { text-align: center; }
+.wheel-result { margin-top: 12px; font-size: 14px; font-weight: 600; color: #8f3f63; min-height: 20px; }
+
+.cat-pad { background: linear-gradient(135deg, #fff7fa, #f7f3ff); border: 2px dashed #ebd8e6; border-radius: 18px; padding: 18px 14px; text-align: center; user-select: none; touch-action: none; cursor: pointer; }
+.cat-emoji { display: inline-block; font-size: 56px; line-height: 1; margin-bottom: 10px; transition: transform .15s ease; }
+.cat-pad.purring .cat-emoji { transform: scale(1.1); }
+.cat-meter-wrap { width: 100%; height: 10px; border-radius: 999px; background: #efe2ec; overflow: hidden; margin-bottom: 8px; }
+.cat-meter { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #f3a6c2, #bd7fae); transition: width .2s ease; }
+.cat-status { font-size: 13px; font-weight: 600; color: #7c6277; }
+
+.send-btn { position: relative; overflow: hidden; width: 100%; padding: 18px; margin: 12px 0 30px; border: none; border-radius: 18px; background: linear-gradient(135deg, #df91b0, #bd7fae); color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 22px rgba(190,115,155,.28); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.send-btn::after { content: ""; position: absolute; top: -50%; left: -60%; width: 45%; height: 200%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: rotate(25deg); animation: shimmer 3.6s ease-in-out infinite; pointer-events: none; }
+@keyframes shimmer { 0%, 55% { left: -65%; } 100% { left: 135%; } }
+.send-btn:active { transform: scale(.97); }
+.send-btn:disabled { opacity: .65; cursor: wait; }
+.send-btn:disabled::after { display: none; }
+.send-btn.shake { animation: shakeBtn .42s ease; }
+@keyframes shakeBtn { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+
+.footer { text-align: center; color: #aa98a5; font-size: 12px; padding-bottom: 25px; }
+#success-screen { display: none; background: rgba(255,255,255,.95); padding: 45px 25px; border-radius: 25px; text-align: center; box-shadow: 0 12px 35px rgba(130,95,120,.12); margin-top: 35px; animation: successPop .6s cubic-bezier(0.34,1.56,0.64,1) both; }
+@keyframes successPop { 0% { opacity: 0; transform: scale(.88) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+.success-icon { display: inline-block; font-size: 58px; margin-bottom: 20px; animation: iconFloat 2.8s ease-in-out infinite; }
+#success-screen h2 { color: #b66d91; font-size: 25px; margin-bottom: 15px; }
+#success-screen p { color: #887786; line-height: 1.7; font-size: 15px; }
+
+@keyframes slideUp { from { transform: translateY(10px); } to { transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.tap-particle { position: absolute; font-size: 16px; user-select: none; pointer-events: none; will-change: transform, opacity; animation: tapBurst .78s cubic-bezier(0.16,1,0.3,1) forwards; }
+@keyframes tapBurst { 0% { opacity: 1; transform: translate(-50%,-50%) scale(.4) rotate(0deg); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot)); } }
+.confetti-piece { position: absolute; top: -30px; user-select: none; pointer-events: none; will-change: transform, opacity; animation: confettiFall linear forwards; }
+@keyframes confettiFall { 0% { opacity: 0; transform: translateY(0) translateX(0) rotate(0deg) scale(.8); } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(108vh) translateX(var(--sway)) rotate(var(--rot)) scale(1.05); } }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: rgba(89,68,84,.94); color: #fff; padding: 13px 20px; border-radius: 16px; font-size: 14px; font-weight: 500; text-align: center; max-width: calc(100vw - 32px); box-shadow: 0 10px 28px rgba(89,68,84,.28); opacity: 0; pointer-events: none; z-index: 1000; transition: opacity .28s ease, transform .28s cubic-bezier(0.22,1,0.36,1); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 380px) { h1 { font-size: 23px; } .question { padding: 16px; } .opt-btn { font-size: 13px; padding: 13px 38px 13px 13px; } }
+@media (prefers-reduced-motion: reduce) { .bg-particle, .hero-icon, .success-icon, .send-btn::after, .question, .header { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+<div class="bg-fx" id="bg-fx" aria-hidden="true"></div>
+<div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="container">
+    <div id="form-screen">
+        <div class="header">
+            <div class="hero-icon">🌸</div>
+            <h1>Мини-анкета ✨</h1>
+            <p class="subtitle">Привет! Как ты? 🌼<br>Тут не просто скучные вопросы,<br>а целый набор мини-игр для настроения ☀️</p>
+        </div>
+
+        <div class="question" id="q-mood">
+            <span class="question-title">1. Уровень твоей радости и энергии сегодня ✨</span>
+            <div class="mood-display">
+                <div class="mood-emoji" id="mood-emoji">🌸</div>
+                <div class="mood-info">
+                    <div class="mood-percent" id="mood-percent">75%</div>
+                    <div class="mood-label" id="mood-label">Отличное настроение!</div>
+                </div>
+            </div>
+            <input type="range" min="0" max="100" value="75" class="slider-input" id="mood-slider" aria-label="Уровень радости и энергии">
+        </div>
+
+        <div class="question" data-q="Как прошёл твой день?">
+            <span class="question-title">2. Как прошёл твой день? ☁️</span>
+            <div class="options">
+                <button type="button" class="opt-btn" aria-pressed="false">Отлично, было весело 🎉</button>
+                <button type="button" class="opt-btn" aria-pressed="false">Обычный спокойный день ☁️</button>
+                <button type="button" class="opt-btn" aria-pressed="false">Много дел, замоталась 🏃‍♀️</button>
+                <button type="button" class="opt-btn" aria-pressed="false">Тяжёлый день 🪫</button>
+            </div>
+        </div>
+
+        <div class="question" id="q-popit">
+            <span class="question-title">3. Выпусти усталость: полопай пузырьки антистресса 🫧</span>
+            <p class="question-hint">Нажимай на любые — там спрятаны маленькие фразы</p>
+            <div class="pop-grid" id="pop-grid"></div>
+            <div class="pop-counter" id="pop-counter">Лопнуто: 0 из 9</div>
+        </div>
+
+        <div class="question" data-q="Ты сегодня покушала?">
+            <span class="question-title">4. Ты сегодня покушала? 🍽</span>
+            <div class="options">
+                <button type="button" class="opt-btn" aria-pressed="false">Да, плотно поела! 🍲</button>
+                <button type="button" class="opt-btn" aria-pressed="false">Только перекусила 🥪</button>
+                <button type="button" class="opt-btn" aria-pressed="false">Пока нет, но скоро поем 🕒</button>
+                <button type="button" class="opt-btn" aria-pressed="false">Нет, забыла / не успела 🙈</button>
+            </div>
+        </div>
+
+        <div class="question" id="q-catch">
+            <span class="question-title">5. Мини-игра: налови цветочков за 10 секунд! 🌼</span>
+            <div class="game-bar">
+                <span id="catch-score-text">Поймано: 0 🌸</span>
+                <span id="catch-timer-text">Осталось: 10с</span>
+            </div>
+            <div class="catch-arena" id="catch-arena">
+                <div class="catch-overlay" id="catch-overlay">
+                    <div class="catch-result" id="catch-result">Лови цветочки и звёздочки 🌟 (+2)!</div>
+                    <button type="button" class="mini-btn" id="catch-start-btn">Играть 🌸</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="question" id="q-cookie">
+            <span class="question-title">6. Узнай предсказание на вечер 🥠</span>
+            <div class="cookie-box">
+                <button type="button" class="cookie-btn" id="cookie-btn" aria-label="Печенька с предсказанием">🥠</button>
+                <div class="cookie-status" id="cookie-status">Нажми на печеньку 3 раза!</div>
+                <div class="cookie-fortune" id="cookie-fortune"></div>
+            </div>
+        </div>
+
+        <div class="question" id="q-scratch">
+            <span class="question-title">7. Сотри пальцем — там маленький сюрприз ✨</span>
+            <div class="scratch-wrap">
+                <div class="scratch-secret">
+                    ☕️ <strong>Купон на классный вечер</strong><br>
+                    На вкусный чай/кофе и душевную болтовню при встрече! 🌸
+                </div>
+                <canvas class="scratch-canvas" id="scratch-canvas" width="560" height="140"></canvas>
+            </div>
+        </div>
+
+        <div class="question" id="q-dodge">
+            <span class="question-title">8. Признайся: эта анкета хоть чуть-чуть улыбнула? 😊</span>
+            <button type="button" class="opt-btn" id="dodge-yes-btn" aria-pressed="false">Да, прикольно вышло! 🌸</button>
+            <div class="dodge-arena" id="dodge-arena">
+                <button type="button" class="dodge-no-btn" id="dodge-no-btn">Нет 🙃</button>
+            </div>
+            <div class="dodge-note" id="dodge-note"></div>
+        </div>
+
+        <div class="question" data-q="Какие планы на остаток дня?">
+            <span class="question-title">9. Какие планы на остаток дня? 🌙</span>
+            <div class="options">
+                <button type="button" class="opt-btn" aria-pressed="false">Буду отдыхать / смотреть сериал 🎬</button>
+                <button type="button" class="opt-btn" aria-pressed="false">Ещё есть дела / учёба 📚</button>
+                <button type="button" class="opt-btn" aria-pressed="false">Хочется поболтать и развеяться ☕️</button>
+                <button type="button" class="opt-btn" aria-pressed="false">Уже ложусь спать 😴</button>
+            </div>
+        </div>
+
+        <div class="question" id="q-draw">
+            <span class="question-title">10. Нарисуй что-нибудь прикольное 🎨</span>
+            <p class="question-hint">Смайлик, цветочек или любую каракулю — рисунок придёт мне как фото!</p>
+            <div class="draw-tools">
+                <div class="color-dots" id="color-dots">
+                    <button type="button" class="color-dot active" data-color="#df7fa5" style="background:#df7fa5" aria-label="Розовый"></button>
+                    <button type="button" class="color-dot" data-color="#9b7ede" style="background:#9b7ede" aria-label="Сиреневый"></button>
+                    <button type="button" class="color-dot" data-color="#f0a830" style="background:#f0a830" aria-label="Солнечный"></button>
+                    <button type="button" class="color-dot" data-color="#594454" style="background:#594454" aria-label="Тёмный"></button>
+                </div>
+                <button type="button" class="clear-btn" id="draw-clear-btn">Очистить 🧹</button>
+            </div>
+            <canvas class="draw-canvas" id="draw-canvas" width="560" height="240"></canvas>
+            <textarea class="note-input" id="free-note" placeholder="И если хочешь — напиши пару слов от себя... ✍️"></textarea>
+        </div>
+
+        <div class="question" id="q-theme">
+            <span class="question-title">11. Выбери цвет фона этой страницы 🎨</span>
+            <p class="question-hint">Нажми на сферу — вся анкета перекрасится под твой настрой</p>
+            <div class="theme-grid" id="theme-grid"></div>
+        </div>
+
+        <div class="question" id="q-swipe">
+            <span class="question-title">12. Свайп-блиц «То или это?» 🃏</span>
+            <p class="question-hint">Свайпни карточку влево/вправо или нажми на кнопку ниже</p>
+            <div id="swipe-active-wrap">
+                <div class="swipe-stage">
+                    <div class="swipe-card" id="swipe-card">
+                        <div class="swipe-progress" id="swipe-progress">1 из 4</div>
+                        <div class="swipe-question" id="swipe-question">Кофе или Чай?</div>
+                        <div class="swipe-sub">← свайп влево | вправо →</div>
+                    </div>
+                </div>
+                <div class="swipe-controls">
+                    <button type="button" class="swipe-choice-btn" id="swipe-left-btn">← ☕️ Кофе</button>
+                    <button type="button" class="swipe-choice-btn" id="swipe-right-btn">🍵 Чай →</button>
+                </div>
+            </div>
+            <div class="swipe-done" id="swipe-done">
+                <div>Блиц пройден! ✨</div>
+                <div class="swipe-done-list" id="swipe-done-list"></div>
+                <button type="button" class="clear-btn" id="swipe-reset-btn" style="margin-top:10px;">Пройти ещё раз ↻</button>
+            </div>
+        </div>
+
+        <div class="question" id="q-plant">
+            <span class="question-title">13. Вырасти букет за 5 секунд! 🌱</span>
+            <p class="question-hint">Тапай как можно быстрее по горшочку, чтобы «полить» его</p>
+            <div class="plant-box">
+                <button type="button" class="plant-btn" id="plant-btn" aria-label="Полить росток">🌱</button>
+                <div class="plant-bar-wrap"><div class="plant-bar" id="plant-bar"></div></div>
+                <div class="plant-status" id="plant-status">Нажми, чтобы начать (5.0с)</div>
+                <button type="button" class="clear-btn" id="plant-reset-btn" style="display:none;">Попробовать ещё ↻</button>
+            </div>
+        </div>
+
+        <div class="question" id="q-memory">
+            <span class="question-title">14. Мини-память: найди 3 одинаковые пары 🧩</span>
+            <div class="memory-grid" id="memory-grid"></div>
+            <div class="mem-footer">
+                <span id="memory-status">Ходов: 0</span>
+                <button type="button" class="clear-btn" id="memory-reset-btn">Перемешать ↻</button>
+            </div>
+        </div>
+
+        <div class="question" id="q-wheel">
+            <span class="question-title">15. Колесо фортуны: бонус на завтра 🎡</span>
+            <div class="wheel-wrap">
+                <div class="wheel-pointer"></div>
+                <div class="wheel-disc" id="wheel-disc">
+                    <span class="wheel-icon" style="transform: rotate(30deg) translateY(-68px) rotate(-30deg);">☕️</span>
+                    <span class="wheel-icon" style="transform: rotate(90deg) translateY(-68px) rotate(-90deg);">🍀</span>
+                    <span class="wheel-icon" style="transform: rotate(150deg) translateY(-68px) rotate(-150deg);">🍰</span>
+                    <span class="wheel-icon" style="transform: rotate(210deg) translateY(-68px) rotate(-210deg);">😂</span>
+                    <span class="wheel-icon" style="transform: rotate(270deg) translateY(-68px) rotate(-270deg);">🎧</span>
+                    <span class="wheel-icon" style="transform: rotate(330deg) translateY(-68px) rotate(-330deg);">✨</span>
+                </div>
+                <div class="wheel-center">🌸</div>
+            </div>
+            <div class="wheel-controls">
+                <button type="button" class="mini-btn" id="wheel-spin-btn">Крутить колесо! 🎡</button>
+                <div class="wheel-result" id="wheel-result"></div>
+            </div>
+        </div>
+
+        <div class="question" id="q-cat">
+            <span class="question-title">16. Заряди мурчание котика на 100% 🐱</span>
+            <div class="cat-pad" id="cat-pad">
+                <div class="cat-emoji" id="cat-emoji">🐱</div>
+                <div class="cat-meter-wrap"><div class="cat-meter" id="cat-meter"></div></div>
+                <div class="cat-status" id="cat-status">Поводи пальцем или потапай по котику (0%)</div>
+            </div>
+        </div>
+
+        <button type="button" class="send-btn" id="submit-btn">Отправить ✨</button>
+        <div class="footer">Сделано для хорошего настроения 🌸</div>
+    </div>
+
+    <div id="success-screen">
+        <div class="success-icon">💐</div>
+        <h2>Отправлено! 🎉</h2>
+        <p>Спасибо, что прошла все задания!<br>Хорошего тебе вечера и отличного настроения 🌸</p>
+    </div>
+</div>
+
+<script>
+const BOT_TOKEN = "9299112480:AAE5M0gyxrM4fECGhihZQv2aNgADJzX92k8";
+const CHAT_ID = "9214322796";
+
+function initApp() {
+    const questions = document.querySelectorAll(".question");
+    const progressBar = document.getElementById("progress-bar");
+    const fxLayer = document.getElementById("fx-layer");
+    const bgFx = document.getElementById("bg-fx");
+    const toastEl = document.getElementById("toast");
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let toastTimer = null;
+
+    let moodMoved = false;
+    let poppedCount = 0;
+    let catchPlayed = false;
+    let bestCatchScore = 0;
+    let openedFortune = "";
+    let scratchCompleted = false;
+    let noAttempts = 0;
+    let dodgeAccepted = false;
+    let hasDrawn = false;
+    let selectedTheme = "";
+    let swipeResults = [];
+    let plantPlayed = false;
+    let bestPlantTaps = 0;
+    let bestPlantName = "";
+    let memorySolved = false;
+    let memoryMovesBest = 0;
+    let wheelResultText = "";
+    let catPurr = 0;
+
+    const popWords = ["Ты крутая!", "Улыбнись 😊", "Всё супер", "Отдохни 🌿", "Ты молодец", "Удачи 🍀", "Сияй ✨", "Всё получится", "Добра 🌸"];
+    const moodSlider = document.getElementById("mood-slider");
+    const drawCanvas = document.getElementById("draw-canvas");
+    const freeNote = document.getElementById("free-note");
+
+    function showToast(text, duration) {
+        if (!toastEl) return;
+        toastEl.textContent = text;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { toastEl.classList.remove("show"); }, duration || 2600);
+    }
+
+    function updateProgress() {
+        if (!progressBar) return;
+        let count = 0;
+        questions.forEach(function(q) { if (q.classList.contains("answered")) count++; });
+        progressBar.style.width = Math.round((count / questions.length) * 100) + "%";
+    }
+
+    function markAnswered(cardEl, state) {
+        if (!cardEl) return;
+        cardEl.classList.toggle("answered", state !== false);
+        updateProgress();
+    }
+
+    function spawnTapBurst(x, y, customIcons) {
+        if (reducedMotion || !fxLayer) return;
+        const icons = customIcons || ["🌸", "🌼", "🌷", "✨", "🦋"];
+        for (let i = 0; i < 6; i++) {
+            const el = document.createElement("span");
+            el.className = "tap-particle";
+            el.textContent = icons[Math.floor(Math.random() * icons.length)];
+            const angle = (Math.PI * 2 * i) / 6 + (Math.random() * 0.6 - 0.3);
+            const dist = 28 + Math.random() * 34;
+            el.style.left = x + "px";
+            el.style.top = y + "px";
+            el.style.setProperty("--dx", (Math.cos(angle) * dist).toFixed(1) + "px");
+            el.style.setProperty("--dy", (Math.sin(angle) * dist - 16).toFixed(1) + "px");
+            el.style.setProperty("--rot", (Math.random() * 80 - 40).toFixed(0) + "deg");
+            fxLayer.appendChild(el);
+            el.addEventListener("animationend", function() { el.remove(); }, { once: true });
+            setTimeout(function() { el.remove(); }, 1000);
+        }
+    }
+
+    function burstFromElement(el, customIcons) {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        spawnTapBurst(r.left + r.width / 2, r.top + r.height / 2, customIcons);
+    }
+
+    function launchConfetti() {
+        if (reducedMotion || !fxLayer) return;
+        const icons = ["🌸", "🌼", "🌺", "🌷", "✨", "🦋", "🎉"];
+        for (let i = 0; i < 42; i++) {
+            const p = document.createElement("span");
+            p.className = "confetti-piece";
+            p.textContent = icons[Math.floor(Math.random() * icons.length)];
+            const dur = 2.4 + Math.random() * 1.8;
+            const del = Math.random() * 0.85;
+            p.style.left = (Math.random() * 100) + "vw";
+            p.style.fontSize = (16 + Math.random() * 14) + "px";
+            p.style.animationDuration = dur + "s";
+            p.style.animationDelay = del + "s";
+            p.style.setProperty("--sway", (Math.random() * 120 - 60).toFixed(0) + "px");
+            p.style.setProperty("--rot", (Math.random() * 360 - 180).toFixed(0) + "deg");
+            fxLayer.appendChild(p);
+            p.addEventListener("animationend", function() { p.remove(); }, { once: true });
+            setTimeout(function() { p.remove(); }, (dur + del + 0.5) * 1000);
+        }
+    }
+
+    function getMoodState(val) {
+        if (val <= 20) return { emoji: "🌧", text: "Грустненько или совсем нет сил" };
+        if (val <= 45) return { emoji: "🥱", text: "Немного устала, хочется отдохнуть" };
+        if (val <= 70) return { emoji: "🙂", text: "Нормально, ровный настрой" };
+        if (val <= 90) return { emoji: "🌸", text: "Отличное настроение!" };
+        return { emoji: "🎉", text: "Максимум радости и позитива!" };
+    }
+
+    function getCanvasCoords(canvas, cx, cy) {
+        const r = canvas.getBoundingClientRect();
+        return { x: (cx - r.left) * (canvas.width / (r.width || 1)), y: (cy - r.top) * (canvas.height / (r.height || 1)) };
+    }
+
+    try {
+        document.querySelectorAll(".question[data-q] .options").forEach(function(group) {
+            const card = group.closest(".question");
+            group.querySelectorAll(".opt-btn").forEach(function(button) {
+                button.addEventListener("click", function(e) {
+                    const wasSelected = button.classList.contains("selected");
+                    group.querySelectorAll(".opt-btn").forEach(function(item) {
+                        item.classList.remove("selected", "pop");
+                        item.setAttribute("aria-pressed", "false");
+                    });
+                    if (!wasSelected) {
+                        button.classList.add("selected");
+                        void button.offsetWidth;
+                        button.classList.add("pop");
+                        button.setAttribute("aria-pressed", "true");
+                        const r = button.getBoundingClientRect();
+                        spawnTapBurst(e.clientX || (r.left + r.width / 2), e.clientY || (r.top + r.height / 2));
+                    }
+                    markAnswered(card, !wasSelected);
+                });
+            });
+        });
+    } catch (err) { console.error(err); }
+
+    try {
+        const moodCard = document.getElementById("q-mood");
+        const moodEmoji = document.getElementById("mood-emoji");
+        const moodPercent = document.getElementById("mood-percent");
+        const moodLabel = document.getElementById("mood-label");
+
+        function updateMoodUI(markAsMoved) {
+            const val = Number(moodSlider.value);
+            const s = getMoodState(val);
+            moodEmoji.textContent = s.emoji;
+            moodPercent.textContent = val + "%";
+            moodLabel.textContent = s.text;
+            moodSlider.style.background = "linear-gradient(90deg, #df91b0 " + val + "%, #efe1eb " + val + "%)";
+            if (markAsMoved) { moodMoved = true; markAnswered(moodCard, true); }
+        }
+        updateMoodUI(false);
+        moodSlider.addEventListener("input", function() { updateMoodUI(true); });
+        moodSlider.addEventListener("change", function() { updateMoodUI(true); });
+    } catch (err) { console.error(err); }
+
+    try {
+        const popCard = document.getElementById("q-popit");
+        const popGrid = document.getElementById("pop-grid");
+        const popCounter = document.getElementById("pop-counter");
+        popWords.forEach(function(word) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "pop-bubble";
+            b.textContent = "🫧";
+            b.addEventListener("click", function(e) {
+                if (b.classList.contains("popped")) return;
+                b.classList.add("popped");
+                b.textContent = word;
+                poppedCount++;
+                popCounter.textContent = "Лопнуто: " + poppedCount + " из " + popWords.length;
+                const r = b.getBoundingClientRect();
+                spawnTapBurst(e.clientX || (r.left + r.width / 2), e.clientY || (r.top + r.height / 2));
+                markAnswered(popCard, true);
+            });
+            popGrid.appendChild(b);
+        });
+    } catch (err) { console.error(err); }
+
+    try {
+        const catchCard = document.getElementById("q-catch");
+        const catchArena = document.getElementById("catch-arena");
+        const catchOverlay = document.getElementById("catch-overlay");
+        const catchResult = document.getElementById("catch-result");
+        const catchStartBtn = document.getElementById("catch-start-btn");
+        const catchScoreText = document.getElementById("catch-score-text");
+        const catchTimerText = document.getElementById("catch-timer-text");
+        let catchScore = 0, catchTimerId = null, catchSpawnId = null;
+
+        function stopCatchGame() {
+            clearInterval(catchTimerId);
+            clearInterval(catchSpawnId);
+            catchArena.querySelectorAll(".catch-item").forEach(function(el) { el.remove(); });
+            catchPlayed = true;
+            if (catchScore > bestCatchScore) bestCatchScore = catchScore;
+            markAnswered(catchCard, true);
+            catchResult.textContent = "Ура! Поймано: " + catchScore + " 🌸" + (bestCatchScore > catchScore ? " (рекорд: " + bestCatchScore + ")" : "");
+            catchStartBtn.textContent = "Сыграть ещё ↻";
+            catchOverlay.style.display = "flex";
+            burstFromElement(catchArena);
+        }
+
+        function spawnCatchItem() {
+            const items = [{ icon: "🌸", pts: 1 }, { icon: "🌼", pts: 1 }, { icon: "🌷", pts: 1 }, { icon: "🦋", pts: 1 }, { icon: "🌟", pts: 2 }];
+            const picked = items[Math.floor(Math.random() * items.length)];
+            const el = document.createElement("span");
+            el.className = "catch-item";
+            el.textContent = picked.icon;
+            el.style.left = (8 + Math.random() * Math.max(20, catchArena.clientWidth - 68)) + "px";
+            el.style.top = (8 + Math.random() * Math.max(20, catchArena.clientHeight - 68)) + "px";
+            el.addEventListener("pointerdown", function(e) {
+                e.stopPropagation();
+                if (el.dataset.caught) return;
+                el.dataset.caught = "1";
+                catchScore += picked.pts;
+                catchScoreText.textContent = "Поймано: " + catchScore + " 🌸";
+                spawnTapBurst(e.clientX, e.clientY);
+                el.remove();
+            });
+            catchArena.appendChild(el);
+            el.addEventListener("animationend", function() { el.remove(); }, { once: true });
+            setTimeout(function() { el.remove(); }, 1700);
+        }
+
+        catchStartBtn.addEventListener("click", function() {
+            clearInterval(catchTimerId);
+            clearInterval(catchSpawnId);
+            catchArena.querySelectorAll(".catch-item").forEach(function(el) { el.remove(); });
+            catchScore = 0;
+            let timeLeft = 10;
+            catchScoreText.textContent = "Поймано: 0 🌸";
+            catchTimerText.textContent = "Осталось: 10с";
+            catchOverlay.style.display = "none";
+            spawnCatchItem();
+            catchSpawnId = setInterval(spawnCatchItem, 430);
+            catchTimerId = setInterval(function() {
+                timeLeft--;
+                catchTimerText.textContent = "Осталось: " + timeLeft + "с";
+                if (timeLeft <= 0) stopCatchGame();
+            }, 1000);
+        });
+    } catch (err) { console.error(err); }
+
+    try {
+        const cookieCard = document.getElementById("q-cookie");
+        const cookieBtn = document.getElementById("cookie-btn");
+        const cookieStatus = document.getElementById("cookie-status");
+        const cookieFortune = document.getElementById("cookie-fortune");
+        const fortunes = [
+            "Сегодня тебя ждёт приятная мелочь, которая поднимет настроение 🌸",
+            "Самое время заварить вкусный чай и ни о чём не переживать ☕️✨",
+            "Завтра будет ещё легче и удачнее, чем сегодня 🍀",
+            "Твоя улыбка сегодня точно сделает чей-то день лучше 😊",
+            "Впереди отличный повод посмеяться от души 🎉",
+            "Не забудь похвалить себя сегодня — ты правда молодец! 🌟",
+            "Вечер идеально подходит для любимого сериала или вкусняшки 🍿",
+            "Удача уже летит к тебе на крыльях бабочки 🦋"
+        ];
+        let cookieTaps = 0;
+
+        cookieBtn.addEventListener("click", function(e) {
+            if (openedFortune) return;
+            cookieTaps++;
+            cookieBtn.classList.remove("crack");
+            void cookieBtn.offsetWidth;
+            cookieBtn.classList.add("crack");
+            if (cookieTaps === 1) cookieStatus.textContent = "Ещё 2 раза! 🥠";
+            else if (cookieTaps === 2) cookieStatus.textContent = "Почти открылась! Жми ещё раз ✨";
+            else {
+                openedFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+                cookieBtn.textContent = "✨";
+                cookieBtn.style.background = "#fce8f0";
+                cookieStatus.textContent = "Твоё предсказание готово:";
+                cookieFortune.textContent = openedFortune;
+                cookieFortune.style.display = "block";
+                markAnswered(cookieCard, true);
+                const r = cookieBtn.getBoundingClientRect();
+                spawnTapBurst(e.clientX || (r.left + r.width / 2), e.clientY || (r.top + r.height / 2));
+            }
+        });
+    } catch (err) { console.error(err); }
+
+    try {
+        const scratchCard = document.getElementById("q-scratch");
+        const scratchCanvas = document.getElementById("scratch-canvas");
+        const scratchCtx = scratchCanvas.getContext("2d");
+        let isScratching = false, scratchMoves = 0, lastScratchPos = null;
+
+        function initScratchCover() {
+            const w = scratchCanvas.width, h = scratchCanvas.height;
+            const grad = scratchCtx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, "#f2c6d8");
+            grad.addColorStop(0.5, "#e5c5e8");
+            grad.addColorStop(1, "#d7cbf2");
+            scratchCtx.globalCompositeOperation = "source-over";
+            scratchCtx.fillStyle = grad;
+            scratchCtx.fillRect(0, 0, w, h);
+            scratchCtx.fillStyle = "rgba(255,255,255,.45)";
+            for (let x = 20; x < w; x += 48) {
+                for (let y = 24; y < h; y += 44) {
+                    scratchCtx.beginPath();
+                    scratchCtx.arc(x, y, 4, 0, Math.PI * 2);
+                    scratchCtx.fill();
+                }
+            }
+            scratchCtx.fillStyle = "#6e4e67";
+            scratchCtx.font = "bold 24px -apple-system, BlinkMacSystemFont, sans-serif";
+            scratchCtx.textAlign = "center";
+            scratchCtx.textBaseline = "middle";
+            scratchCtx.fillText("Сотри пальцем ✨", w / 2, h / 2);
+        }
+
+        function revealScratch() {
+            if (scratchCompleted) return;
+            scratchCompleted = true;
+            scratchCanvas.style.opacity = "0";
+            scratchCanvas.style.pointerEvents = "none";
+            markAnswered(scratchCard, true);
+            burstFromElement(scratchCanvas);
+        }
+
+        function checkScratchProgress() {
+            if (scratchCompleted) return;
+            try {
+                const data = scratchCtx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
+                let trans = 0, total = 0;
+                for (let i = 3; i < data.length; i += 64) { total++; if (data[i] < 128) trans++; }
+                if (total > 0 && trans / total > 0.35) revealScratch();
+            } catch (e) {
+                if (scratchMoves > 22) revealScratch();
+            }
+        }
+
+        function scratchTo(cx, cy, connect) {
+            if (scratchCompleted) return;
+            const p = getCanvasCoords(scratchCanvas, cx, cy);
+            scratchCtx.globalCompositeOperation = "destination-out";
+            if (connect && lastScratchPos) {
+                scratchCtx.lineWidth = 48;
+                scratchCtx.lineCap = "round";
+                scratchCtx.beginPath();
+                scratchCtx.moveTo(lastScratchPos.x, lastScratchPos.y);
+                scratchCtx.lineTo(p.x, p.y);
+                scratchCtx.stroke();
+            } else {
+                scratchCtx.beginPath();
+                scratchCtx.arc(p.x, p.y, 24, 0, Math.PI * 2);
+                scratchCtx.fill();
+            }
+            lastScratchPos = p;
+            if (++scratchMoves % 8 === 0) checkScratchProgress();
+        }
+
+        initScratchCover();
+        scratchCanvas.addEventListener("pointerdown", function(e) { isScratching = true; scratchTo(e.clientX, e.clientY, false); });
+        window.addEventListener("pointermove", function(e) { if (isScratching) scratchTo(e.clientX, e.clientY, true); });
+        window.addEventListener("pointerup", function() { if (isScratching) { isScratching = false; lastScratchPos = null; checkScratchProgress(); } });
+        window.addEventListener("pointercancel", function() { isScratching = false; lastScratchPos = null; });
+    } catch (err) { console.error(err); }
+
+    try {
+        const dodgeCard = document.getElementById("q-dodge");
+        const dodgeYesBtn = document.getElementById("dodge-yes-btn");
+        const dodgeArena = document.getElementById("dodge-arena");
+        const dodgeNoBtn = document.getElementById("dodge-no-btn");
+        const dodgeNote = document.getElementById("dodge-note");
+        const dodgeTexts = ["Мимо! 😜", "Не поймаешь!", "Опять мимо 😂", "Жми «Да»! 🌸", "Бесполезно 🙃", "Ну пожалуйста 😊"];
+
+        function moveNoButton() {
+            if (dodgeAccepted) return;
+            noAttempts++;
+            dodgeNoBtn.textContent = dodgeTexts[(noAttempts - 1) % dodgeTexts.length];
+            const maxX = Math.max(8, dodgeArena.clientWidth - dodgeNoBtn.offsetWidth - 8);
+            const maxY = Math.max(8, dodgeArena.clientHeight - dodgeNoBtn.offsetHeight - 8);
+            const curX = parseFloat(dodgeNoBtn.style.left) || dodgeArena.clientWidth / 2;
+            const curY = parseFloat(dodgeNoBtn.style.top) || dodgeArena.clientHeight / 2;
+            let newX = Math.random() * maxX, newY = Math.random() * maxY;
+            if (Math.hypot(newX - curX, newY - curY) < 50) {
+                newX = curX > maxX / 2 ? 8 : maxX;
+                newY = curY > maxY / 2 ? 8 : maxY;
+            }
+            dodgeNoBtn.style.position = "absolute";
+            dodgeNoBtn.style.left = Math.max(8, newX) + "px";
+            dodgeNoBtn.style.top = Math.max(8, newY) + "px";
+            dodgeNote.textContent = "Попыток нажать «Нет»: " + noAttempts + " 😜";
+        }
+
+        dodgeNoBtn.addEventListener("pointerenter", function(e) { if (e.pointerType === "mouse") moveNoButton(); });
+        dodgeNoBtn.addEventListener("pointerdown", function(e) { e.preventDefault(); moveNoButton(); });
+        dodgeNoBtn.addEventListener("click", function(e) { e.preventDefault(); });
+
+        dodgeYesBtn.addEventListener("click", function(e) {
+            dodgeAccepted = !dodgeYesBtn.classList.contains("selected");
+            dodgeYesBtn.classList.toggle("selected", dodgeAccepted);
+            dodgeYesBtn.setAttribute("aria-pressed", String(dodgeAccepted));
+            if (dodgeAccepted) {
+                dodgeYesBtn.classList.remove("pop");
+                void dodgeYesBtn.offsetWidth;
+                dodgeYesBtn.classList.add("pop");
+                dodgeNoBtn.style.opacity = "0";
+                dodgeNoBtn.style.pointerEvents = "none";
+                dodgeNote.textContent = "Ура, отличный выбор! 🌸";
+                const r = dodgeYesBtn.getBoundingClientRect();
+                spawnTapBurst(e.clientX || (r.left + r.width / 2), e.clientY || (r.top + r.height / 2));
+            } else {
+                dodgeNoBtn.style.opacity = "1";
+                dodgeNoBtn.style.pointerEvents = "auto";
+                dodgeNote.textContent = "";
+            }
+            markAnswered(dodgeCard, dodgeAccepted);
+        });
+    } catch (err) { console.error(err); }
+
+    try {
+        const drawCard = document.getElementById("q-draw");
+        const drawCtx = drawCanvas.getContext("2d");
+        let currentColor = "#df7fa5", isDrawing = false, lastDrawPos = null;
+
+        function updateDrawCardAnswered() { markAnswered(drawCard, hasDrawn || freeNote.value.trim().length > 0); }
+        function clearDrawCanvas() {
+            drawCtx.fillStyle = "#ffffff";
+            drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+            hasDrawn = false;
+            updateDrawCardAnswered();
+        }
+        clearDrawCanvas();
+
+        document.querySelectorAll("#color-dots .color-dot").forEach(function(dot) {
+            dot.addEventListener("click", function() {
+                document.querySelectorAll("#color-dots .color-dot").forEach(function(d) { d.classList.remove("active"); });
+                dot.classList.add("active");
+                currentColor = dot.dataset.color;
+            });
+        });
+
+        document.getElementById("draw-clear-btn").addEventListener("click", clearDrawCanvas);
+        freeNote.addEventListener("input", updateDrawCardAnswered);
+
+        drawCanvas.addEventListener("pointerdown", function(e) {
+            isDrawing = true;
+            lastDrawPos = getCanvasCoords(drawCanvas, e.clientX, e.clientY);
+            drawCtx.fillStyle = currentColor;
+            drawCtx.beginPath();
+            drawCtx.arc(lastDrawPos.x, lastDrawPos.y, 4, 0, Math.PI * 2);
+            drawCtx.fill();
+            hasDrawn = true;
+            updateDrawCardAnswered();
+        });
+
+        window.addEventListener("pointermove", function(e) {
+            if (!isDrawing || !lastDrawPos) return;
+            const p = getCanvasCoords(drawCanvas, e.clientX, e.clientY);
+            drawCtx.strokeStyle = currentColor;
+            drawCtx.lineWidth = 8;
+            drawCtx.lineCap = "round";
+            drawCtx.lineJoin = "round";
+            drawCtx.beginPath();
+            drawCtx.moveTo(lastDrawPos.x, lastDrawPos.y);
+            drawCtx.lineTo(p.x, p.y);
+            drawCtx.stroke();
+            lastDrawPos = p;
+            hasDrawn = true;
+            updateDrawCardAnswered();
+        });
+
+        window.addEventListener("pointerup", function() { isDrawing = false; lastDrawPos = null; });
+        window.addEventListener("pointercancel", function() { isDrawing = false; lastDrawPos = null; });
+    } catch (err) { console.error(err); }
+
+    try {
+        const themeCard = document.getElementById("q-theme");
+        const themeGrid = document.getElementById("theme-grid");
+        const themes = [
+            { name: "Розовый рассвет 🌸", orb: "#f5b5cf", bg: "linear-gradient(145deg, #fff0f3, #f5f0ff, #fff8ed)" },
+            { name: "Солнечный 🍋", orb: "#ffe08a", bg: "linear-gradient(145deg, #fff8dc, #fff0d8, #fdf6f0)" },
+            { name: "Мятный бриз 🌿", orb: "#9fe3cb", bg: "linear-gradient(145deg, #ebfbf4, #eff9ff, #f6fff9)" },
+            { name: "Облачный ☁️", orb: "#a8d4ff", bg: "linear-gradient(145deg, #edf6ff, #f2f0ff, #f7fbff)" },
+            { name: "Лавандовый 🪻", orb: "#cbb5f8", bg: "linear-gradient(145deg, #f3eeff, #fbeeff, #f5f2ff)" },
+            { name: "Закатный 🌅", orb: "#ffbda3", bg: "linear-gradient(145deg, #fff0e6, #ffeaf2, #fff5eb)" }
+        ];
+
+        themes.forEach(function(t) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "theme-btn";
+            const orb = document.createElement("div");
+            orb.className = "theme-orb";
+            orb.style.background = t.orb;
+            const label = document.createElement("div");
+            label.className = "theme-name";
+            label.textContent = t.name;
+            btn.appendChild(orb);
+            btn.appendChild(label);
+
+            btn.addEventListener("click", function(e) {
+                themeGrid.querySelectorAll(".theme-btn").forEach(function(item) { item.classList.remove("selected"); });
+                btn.classList.add("selected");
+                document.body.style.background = t.bg;
+                selectedTheme = t.name;
+                markAnswered(themeCard, true);
+                const r = btn.getBoundingClientRect();
+                spawnTapBurst(e.clientX || (r.left + r.width / 2), e.clientY || (r.top + r.height / 2));
+            });
+            themeGrid.appendChild(btn);
+        });
+    } catch (err) { console.error(err); }
+
+    try {
+        const swipeCardEl = document.getElementById("q-swipe");
+        const swipeActiveWrap = document.getElementById("swipe-active-wrap");
+        const swipeCard = document.getElementById("swipe-card");
+        const swipeProgress = document.getElementById("swipe-progress");
+        const swipeQuestion = document.getElementById("swipe-question");
+        const swipeLeftBtn = document.getElementById("swipe-left-btn");
+        const swipeRightBtn = document.getElementById("swipe-right-btn");
+        const swipeDone = document.getElementById("swipe-done");
+        const swipeDoneList = document.getElementById("swipe-done-list");
+        const swipeResetBtn = document.getElementById("swipe-reset-btn");
+
+        const swipeDeck = [
+            { q: "Кофе или Чай?", left: "☕️ Кофе", right: "🍵 Чай" },
+            { q: "Котики или Собачки?", left: "🐱 Котики", right: "🐶 Собачки" },
+            { q: "Дома под пледом или Прогулка?", left: "🛋 Под пледом", right: "🚶‍♀️ Прогулка" },
+            { q: "Сова или Жаворонок?", left: "🦉 Сова", right: "🐤 Жаворонок" }
+        ];
+        let swipeIndex = 0, swipeStartX = 0, swipeStartY = 0, swipeCurrentX = 0, isSwiping = false, swipeAnimating = false;
+
+        function renderSwipeCard() {
+            if (swipeIndex >= swipeDeck.length) {
+                swipeActiveWrap.style.display = "none";
+                swipeDone.style.display = "block";
+                swipeDoneList.textContent = "";
+                swipeResults.forEach(function(item, idx) {
+                    const line = document.createElement("div");
+                    line.textContent = "• " + item.q + " → " + item.choice;
+                    swipeDoneList.appendChild(line);
+                });
+                markAnswered(swipeCardEl, true);
+                return;
+            }
+            const item = swipeDeck[swipeIndex];
+            swipeProgress.textContent = (swipeIndex + 1) + " из " + swipeDeck.length;
+            swipeQuestion.textContent = item.q;
+            swipeLeftBtn.textContent = "← " + item.left;
+            swipeRightBtn.textContent = item.right + " →";
+            swipeCard.style.transition = "none";
+            swipeCard.style.transform = "translateX(0) rotate(0deg)";
+            swipeCard.style.opacity = "1";
+        }
+
+        function chooseSwipe(dir) {
+            if (swipeAnimating || swipeIndex >= swipeDeck.length) return;
+            swipeAnimating = true;
+            const item = swipeDeck[swipeIndex];
+            swipeResults.push({ q: item.q, choice: dir < 0 ? item.left : item.right });
+            swipeCard.style.transition = "transform 0.3s ease, opacity 0.3s ease";
+            swipeCard.style.transform = "translateX(" + (dir * 260) + "px) rotate(" + (dir * 16) + "deg)";
+            swipeCard.style.opacity = "0";
+            burstFromElement(swipeCard);
+            setTimeout(function() { swipeIndex++; swipeAnimating = false; renderSwipeCard(); }, 280);
+        }
+
+        swipeCard.addEventListener("pointerdown", function(e) {
+            if (swipeAnimating) return;
+            isSwiping = true;
+            swipeStartX = e.clientX;
+            swipeStartY = e.clientY;
+            swipeCurrentX = 0;
+            swipeCard.style.transition = "none";
+        });
+
+        window.addEventListener("pointermove", function(e) {
+            if (!isSwiping) return;
+            const dx = e.clientX - swipeStartX;
+            const dy = e.clientY - swipeStartY;
+            if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+                swipeCurrentX = dx;
+                swipeCard.style.transform = "translateX(" + dx + "px) rotate(" + (dx * 0.07) + "deg)";
+            }
+        });
+
+        function endSwipe() {
+            if (!isSwiping) return;
+            isSwiping = false;
+            if (Math.abs(swipeCurrentX) > 55) chooseSwipe(swipeCurrentX < 0 ? -1 : 1);
+            else { swipeCard.style.transition = "transform 0.25s ease"; swipeCard.style.transform = "translateX(0) rotate(0deg)"; }
+            swipeCurrentX = 0;
+        }
+
+        window.addEventListener("pointerup", endSwipe);
+        window.addEventListener("pointercancel", endSwipe);
+        swipeLeftBtn.addEventListener("click", function() { chooseSwipe(-1); });
+        swipeRightBtn.addEventListener("click", function() { chooseSwipe(1); });
+        swipeResetBtn.addEventListener("click", function() {
+            swipeIndex = 0;
+            swipeResults = [];
+            swipeActiveWrap.style.display = "block";
+            swipeDone.style.display = "none";
+            markAnswered(swipeCardEl, false);
+            renderSwipeCard();
+        });
+        renderSwipeCard();
+    } catch (err) { console.error(err); }
+
+    try {
+        const plantCard = document.getElementById("q-plant");
+        const plantBtn = document.getElementById("plant-btn");
+        const plantBar = document.getElementById("plant-bar");
+        const plantStatus = document.getElementById("plant-status");
+        const plantResetBtn = document.getElementById("plant-reset-btn");
+        let plantRunning = false, plantLocked = false, plantTaps = 0, plantInterval = null;
+
+        function getPlantStage(taps) {
+            if (taps < 5) return { icon: "🌱", name: "Маленький росток" };
+            if (taps < 11) return { icon: "🌿", name: "Пушистые листики" };
+            if (taps < 18) return { icon: "🌷", name: "Яркий тюльпан" };
+            if (taps < 25) return { icon: "🌸", name: "Пышный цветок" };
+            return { icon: "💐", name: "Шикарный букет!" };
+        }
+
+        plantBtn.addEventListener("pointerdown", function(e) {
+            e.preventDefault();
+            if (plantLocked) return;
+            if (!plantRunning) {
+                plantRunning = true;
+                plantTaps = 0;
+                const startTime = Date.now(), duration = 5000;
+                plantInterval = setInterval(function() {
+                    const left = Math.max(0, duration - (Date.now() - startTime));
+                    plantBar.style.width = ((left / duration) * 100) + "%";
+                    if (left <= 0) {
+                        clearInterval(plantInterval);
+                        plantRunning = false;
+                        plantLocked = true;
+                        const finalStage = getPlantStage(plantTaps);
+                        plantPlayed = true;
+                        if (plantTaps >= bestPlantTaps) { bestPlantTaps = plantTaps; bestPlantName = finalStage.icon + " " + finalStage.name; }
+                        plantStatus.textContent = "Выросло: " + finalStage.icon + " " + finalStage.name + " (" + plantTaps + " тапов)";
+                        plantResetBtn.style.display = "inline-block";
+                        markAnswered(plantCard, true);
+                        burstFromElement(plantBtn);
+                    }
+                }, 50);
+            }
+            plantTaps++;
+            const stage = getPlantStage(plantTaps);
+            plantBtn.textContent = stage.icon;
+            plantStatus.textContent = "Поливаем! Нажатий: " + plantTaps;
+            const r = plantBtn.getBoundingClientRect();
+            spawnTapBurst(e.clientX || (r.left + r.width / 2), e.clientY || (r.top + r.height / 2), ["💧", "🌸", "✨", "🌿"]);
+        });
+
+        plantResetBtn.addEventListener("click", function() {
+            clearInterval(plantInterval);
+            plantRunning = false;
+            plantLocked = false;
+            plantTaps = 0;
+            plantBtn.textContent = "🌱";
+            plantBar.style.width = "100%";
+            plantStatus.textContent = "Нажми, чтобы начать (5.0с)";
+            plantResetBtn.style.display = "none";
+        });
+    } catch (err) { console.error(err); }
+
+    try {
+        const memCardEl = document.getElementById("q-memory");
+        const memGrid = document.getElementById("memory-grid");
+        const memStatus = document.getElementById("memory-status");
+        const memResetBtn = document.getElementById("memory-reset-btn");
+        let flipped = [], matched = 0, moves = 0, memLock = false;
+
+        function initMemory() {
+            memGrid.innerHTML = "";
+            flipped = []; matched = 0; moves = 0; memLock = false;
+            memStatus.textContent = "Ходов: 0";
+            const deck = ["🌸", "🌸", "🦋", "🦋", "☕️", "☕️"];
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+            }
+            deck.forEach(function(icon) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "mem-card";
+                btn.textContent = "?";
+                btn.dataset.icon = icon;
+                btn.addEventListener("click", function() {
+                    if (memLock || btn.classList.contains("flipped") || btn.classList.contains("matched")) return;
+                    btn.classList.add("flipped");
+                    btn.textContent = icon;
+                    flipped.push(btn);
+                    if (flipped.length === 2) {
+                        moves++;
+                        memStatus.textContent = "Ходов: " + moves;
+                        const a = flipped[0], b = flipped[1];
+                        if (a.dataset.icon === b.dataset.icon) {
+                            a.classList.add("matched"); b.classList.add("matched");
+                            matched++; flipped = [];
+                            burstFromElement(b);
+                            if (matched === 3) {
+                                memorySolved = true;
+                                if (memoryMovesBest === 0 || moves < memoryMovesBest) memoryMovesBest = moves;
+                                memStatus.textContent = "Готово! Найдено за " + moves + " ходов 🎉";
+                                markAnswered(memCardEl, true);
+                            }
+                        } else {
+                            memLock = true;
+                            setTimeout(function() {
+                                a.classList.remove("flipped"); b.classList.remove("flipped");
+                                a.textContent = "?"; b.textContent = "?";
+                                flipped = []; memLock = false;
+                            }, 650);
+                        }
+                    }
+                });
+                memGrid.appendChild(btn);
+            });
+        }
+        memResetBtn.addEventListener("click", initMemory);
+        initMemory();
+    } catch (err) { console.error(err); }
+
+    try {
+        const wheelCard = document.getElementById("q-wheel");
+        const wheelDisc = document.getElementById("wheel-disc");
+        const wheelSpinBtn = document.getElementById("wheel-spin-btn");
+        const wheelResult = document.getElementById("wheel-result");
+        const wheelSectors = [
+            "☕️ Утро без спешки и вкусный кофе",
+            "🍀 День удачных совпадений",
+            "🍰 Вкусняшка вне очереди",
+            "😂 Повод посмеяться от души",
+            "🎧 Идеальный плейлист под настрой",
+            "✨ Приятный сюрприз от вселенной"
+        ];
+        let wheelAngle = 0, wheelSpinning = false;
+
+        wheelSpinBtn.addEventListener("click", function() {
+            if (wheelSpinning) return;
+            wheelSpinning = true;
+            wheelSpinBtn.disabled = true;
+            wheelResult.textContent = "Крутится...";
+            const targetIndex = Math.floor(Math.random() * wheelSectors.length);
+            const sectorAngle = targetIndex * 60 + 30 + (Math.random() * 28 - 14);
+            const neededMod = (360 - sectorAngle + 360) % 360;
+            let delta = neededMod - (wheelAngle % 360);
+            if (delta < 0) delta += 360;
+            wheelAngle += 1440 + delta;
+            wheelDisc.style.transform = "rotate(" + wheelAngle + "deg)";
+            setTimeout(function() {
+                wheelSpinning = false;
+                wheelSpinBtn.disabled = false;
+                wheelSpinBtn.textContent = "Крутить ещё раз ↻";
+                wheelResultText = wheelSectors[targetIndex];
+                wheelResult.textContent = "Выпало: " + wheelResultText;
+                markAnswered(wheelCard, true);
+                burstFromElement(wheelDisc);
+            }, 3900);
+        });
+    } catch (err) { console.error(err); }
+
+    try {
+        const catCard = document.getElementById("q-cat");
+        const catPad = document.getElementById("cat-pad");
+        const catEmoji = document.getElementById("cat-emoji");
+        const catMeter = document.getElementById("cat-meter");
+        const catStatus = document.getElementById("cat-status");
+        let lastPetTime = 0, catPetting = false;
+
+        function petCat(x, y) {
+            const now = Date.now();
+            if (now - lastPetTime < 110) return;
+            lastPetTime = now;
+            if (catPurr < 100) {
+                catPurr = Math.min(100, catPurr + 12);
+                catMeter.style.width = catPurr + "%";
+            }
+            if (catPurr >= 100) {
+                catEmoji.textContent = "😸";
+                catStatus.textContent = "Мур-мур-мур! Замурчал на 100% 🎵";
+            } else if (catPurr >= 60) {
+                catEmoji.textContent = "😸";
+                catStatus.textContent = "Очень довольный котик! Мрр... (" + catPurr + "%)";
+            } else if (catPurr >= 25) {
+                catEmoji.textContent = "😺";
+                catStatus.textContent = "Начинает мурлыкать... (" + catPurr + "%)";
+            } else {
+                catEmoji.textContent = "🐱";
+                catStatus.textContent = "Погладь ещё! (" + catPurr + "%)";
+            }
+            catPad.classList.add("purring");
+            setTimeout(function() { catPad.classList.remove("purring"); }, 140);
+            spawnTapBurst(x, y, ["🎵", "✨", "🐾", "🌸"]);
+            markAnswered(catCard, true);
+        }
+
+        catPad.addEventListener("pointerdown", function(e) { catPetting = true; petCat(e.clientX, e.clientY); });
+        catPad.addEventListener("pointermove", function(e) { if (catPetting || e.pointerType === "mouse") petCat(e.clientX, e.clientY); });
+        window.addEventListener("pointerup", function() { catPetting = false; });
+        window.addEventListener("pointercancel", function() { catPetting = false; });
+    } catch (err) { console.error(err); }
+
+    try {
+        if (!reducedMotion && bgFx) {
+            const icons = ["🌸", "🌼", "✨", "🦋"];
+            for (let i = 0; i < 8; i++) {
+                const el = document.createElement("span");
+                el.className = "bg-particle";
+                el.textContent = icons[i % icons.length];
+                const dur = 14 + Math.random() * 10;
+                el.style.left = (5 + Math.random() * 90) + "vw";
+                el.style.fontSize = (14 + Math.random() * 12) + "px";
+                el.style.animationDuration = dur + "s";
+                el.style.animationDelay = -(Math.random() * dur) + "s";
+                el.style.setProperty("--drift", (Math.random() * 60 - 30).toFixed(0) + "px");
+                el.style.setProperty("--op", (0.22 + Math.random() * 0.2).toFixed(2));
+                bgFx.appendChild(el);
+            }
+        }
+    } catch (err) { console.error(err); }
+
+    async function sendAnswers() {
+        const btn = document.getElementById("submit-btn");
+        let answeredBlocks = 0;
+        questions.forEach(function(q) { if (q.classList.contains("answered")) answeredBlocks++; });
+
+        if (answeredBlocks === 0) {
+            btn.classList.remove("shake");
+            void btn.offsetWidth;
+            btn.classList.add("shake");
+            showToast("Ответь или сыграй хотя бы в одно задание 😊");
+            return;
+        }
+
+        let message = "🌸 НОВЫЕ ОТВЕТЫ ИЗ МИНИ-АНКЕТЫ\n\n";
+        if (moodMoved && moodSlider) {
+            const val = Number(moodSlider.value);
+            const s = getMoodState(val);
+            message += "✨ Уровень радости: " + val + "% (" + s.emoji + " " + s.text + ")\n\n";
+        }
+        document.querySelectorAll(".question[data-q]").forEach(function(q) {
+            const sel = q.querySelector(".opt-btn.selected");
+            if (sel) message += "🌼 " + q.dataset.q + "\nОтвет: " + sel.textContent.trim() + "\n\n";
+        });
+        if (poppedCount > 0) message += "🫧 Антистресс-пупырка: лопнуто " + poppedCount + " из " + popWords.length + "\n\n";
+        if (catchPlayed) message += "🌼 Мини-игра (цветочки): лучший счёт — " + bestCatchScore + "\n\n";
+        if (openedFortune) message += "🥠 Предсказание из печеньки:\n«" + openedFortune + "»\n\n";
+        if (scratchCompleted) message += "🪙 Стирашка-сюрприз: открыла купон на чай/кофе! ☕️\n\n";
+        if (dodgeAccepted || noAttempts > 0) {
+            message += "😊 Анкета улыбнула: " + (dodgeAccepted ? "Да! 🌸" : "Не дожала «Да»") +
+                (noAttempts > 0 ? " (пыталась нажать «Нет» " + noAttempts + " раз 😜)" : "") + "\n\n";
+        }
+        if (selectedTheme) message += "🎨 Выбрала тему страницы: " + selectedTheme + "\n\n";
+        if (swipeResults.length > 0) {
+            message += "🃏 Свайп-блиц:\n" + swipeResults.map(function(r) { return "  • " + r.q + " → " + r.choice; }).join("\n") + "\n\n";
+        }
+        if (plantPlayed) message += "🌱 Вырастила за 5 сек: " + bestPlantName + " (" + bestPlantTaps + " тапов)\n\n";
+        if (memorySolved) message += "🧩 Мини-память: нашла все пары за " + memoryMovesBest + " ходов\n\n";
+        if (wheelResultText) message += "🎡 Колесо фортуны: «" + wheelResultText + "»\n\n";
+        if (catPurr > 0) message += "🐱 Погладила котика: на " + catPurr + "%\n\n";
+
+        const noteText = freeNote ? freeNote.value.trim() : "";
+        if (noteText) message += "✍️ Сообщение от неё:\n" + noteText + "\n\n";
+        if (hasDrawn) message += "🎨 Нарисовала рисунок (отправлен следующим фото)\n\n";
+
+        message += "━━━━━━━━━━━━━━\nВыполнено блоков: " + answeredBlocks + " из " + questions.length + " ✨";
+        if (message.length > 3950) message = message.slice(0, 3950) + "...";
+
+        btn.disabled = true;
+        btn.textContent = "Отправляю... ✨";
+
+        try {
+            const res = await fetch("https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
+                method: "POST",
+                body: new URLSearchParams({ chat_id: CHAT_ID, text: message })
+            });
+            const data = await res.json().catch(function() { return null; });
+            if (!res.ok || !data || !data.ok) {
+                const err = new Error((data && data.description) || "Ошибка Telegram API");
+                err.status = res.status;
+                throw err;
+            }
+
+            if (hasDrawn && drawCanvas && drawCanvas.toBlob) {
+                const blob = await new Promise(function(resolve) { drawCanvas.toBlob(resolve, "image/png"); });
+                if (blob) {
+                    const fd = new FormData();
+                    fd.append("chat_id", CHAT_ID);
+                    fd.append("photo", blob, "drawing.png");
+                    fd.append("caption", "🎨 Рисунок из мини-анкеты!");
+                    await fetch("https://api.telegram.org/bot" + BOT_TOKEN + "/sendPhoto", { method: "POST", body: fd }).catch(function() {});
+                }
+            }
+
+            if (progressBar) progressBar.style.width = "100%";
+            document.getElementById("form-screen").style.display = "none";
+            document.getElementById("success-screen").style.display = "block";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            launchConfetti();
+        } catch (error) {
+            if (error && error.status === 403) {
+                showToast("Сначала открой бота в Telegram и нажми /start 🤖", 4000);
+            } else {
+                showToast("Не удалось отправить. Проверь интернет и нажат ли /start в боте 🥺", 3500);
+            }
+            btn.disabled = false;
+            btn.textContent = "Отправить ✨";
+        }
+    }
+
+    const submitBtn = document.getElementById("submit-btn");
+    if (submitBtn) submitBtn.addEventListener("click", sendAnswers);
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+} else {
+    initApp();
+}
+</script>
+</body>
+</html>
